@@ -28,6 +28,25 @@ while True:
             results.pose_landmarks,
             mp_pose.POSE_CONNECTIONS
         )
+        landmarks = results.pose_landmarks.landmark
+        height, width, _ = frame.shape
+
+        keypoints = {
+            'left_shoulder': (int(landmarks[mp_pose.PoseLandmark.LEFT_SHOULDER].x * width),
+                              int(landmarks[mp_pose.PoseLandmark.LEFT_SHOULDER].y * height)),
+            'right_shoulder': (int(landmarks[mp_pose.PoseLandmark.RIGHT_SHOULDER].x * width),
+                               int(landmarks[mp_pose.PoseLandmark.RIGHT_SHOULDER].y * height)),
+            'left_elbow': (int(landmarks[mp_pose.PoseLandmark.LEFT_ELBOW].x * width),
+                           int(landmarks[mp_pose.PoseLandmark.LEFT_ELBOW].y * height)),
+            'right_elbow': (int(landmarks[mp_pose.PoseLandmark.RIGHT_ELBOW].x * width),
+                            int(landmarks[mp_pose.PoseLandmark.RIGHT_ELBOW].y * height)),
+            'left_wrist': (int(landmarks[mp_pose.PoseLandmark.LEFT_WRIST].x * width),
+                           int(landmarks[mp_pose.PoseLandmark.LEFT_WRIST].y * height)),
+            'right_wrist': (int(landmarks[mp_pose.PoseLandmark.RIGHT_WRIST].x * width),
+                            int(landmarks[mp_pose.PoseLandmark.RIGHT_WRIST].y * height)),
+        }
+
+        print(keypoints)  # Optional: See output in console
 
     # Show the frame
     cv2.imshow('Webcam Pose Detection', frame)
