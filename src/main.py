@@ -1,51 +1,105 @@
-from cmu_graphics import * 
+from cmu_graphics import *
 import cv2
 import mediapipe as mp
-#lines 5-41 from chatgpt
-# Initialize MediaPipe pose
+import threading
+from PIL import Image
+from types import SimpleNamespace
+
+# Global container for sharing data between threads.
+poseData = SimpleNamespace(keypoints={}, frame=None, dimensions=(640,480))
+
+# ------------------ Initialize MediaPipe ------------------
 mp_pose = mp.solutions.pose
 mp_drawing = mp.solutions.drawing_utils
-pose = mp_pose.Pose()
+# You can adjust the detection and tracking confidence if needed.
+pose = mp_pose.Pose(min_detection_confidence=0.5, min_tracking_confidence=0.5)
 
-# Start webcam
+# ------------------ Start the Webcam ------------------
 cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    print("Error: Could not open the webcam.")
+    exit()
 
-while True:
-    ret, frame = cap.read()
-    if not ret:
-        break
+def cameraThread():
+    # Continuously capture frames, detect pose, and update shared data.
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            continue
 
-    # Convert to RGB
-    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-
-    # Process the frame and detect pose
-    results = pose.process(rgb)
-
-    # Draw pose landmarks
-    if results.pose_landmarks:
-        mp_drawing.draw_landmarks(
-            frame,
-            results.pose_landmarks,
-            mp_pose.POSE_CONNECTIONS
-        )
-        landmarks = results.pose_landmarks.landmark
+        # Get the original frame dimensions.
         height, width, _ = frame.shape
+        poseData.dimensions = (width, height)
 
+        # Convert the frame from BGR to RGB.
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        
+        # Process the frame to detect pose landmarks.
+        results = pose.process(rgb)
         keypoints = {}
-    for idx, lm in enumerate(landmarks):
-        x = int(lm.x * width)
-        y = int(lm.y * height)
-        name = mp_pose.PoseLandmark(idx).name.lower()  # e.g., 'left_knee'
-        keypoints[name] = (x, y)
 
-    print(keypoints)
-    # Show the frame
-    cv2.imshow('Webcam Pose Detection', frame)
+        if results.pose_landmarks:
+            # (Optional) Draw landmarks on the original frame for debugging:
+            mp_drawing.draw_landmarks(frame, results.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+            landmarks = results.pose_landmarks.landmark
 
-    # Exit on 'q' key
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
+            for idx, lm in enumerate(landmarks):
+                # Convert normalized coordinates to pixel positions.
+                x = int(lm.x * width)
+                y = int(lm.y * height)
+                # Landmark name (like "left_shoulder", "right_knee", etc.)
+                name = mp_pose.PoseLandmark(idx).name.lower()
+                keypoints[name] = (x, y)
 
-# Release everything
-cap.release()
-cv2.destroyAllWindows()
+        # Update the shared data.
+        poseData.keypoints = keypoints
+        poseData.frame = rgb
+
+        # Print the keypoints to the console.
+        print(keypoints)
+
+# Start the camera capture in a daemon thread.
+threading.Thread(target=cameraThread, daemon=True).start()
+
+# ------------------ Helper for CMU Graphics ------------------
+def getCMUImage(frame):
+    """
+    Convert an RGB numpy array to a CMU Graphics image
+    (using Pillow to convert first to a PIL image).
+    """
+    if frame is None:
+        return None
+    pilImg = Image.fromarray(frame)
+    return CMUImage(pilImg)
+
+# ------------------ CMU Graphics Callbacks ------------------
+def onAppStart(app):
+    # Set the update rate (ms delay between steps).
+    app.timerDelay = 50   # roughly 20 FPS
+    app.image = None
+
+def onStep(app):
+    # Update app.image from the latest camera frame.
+    if poseData.frame is not None:
+        app.image = getCMUImage(poseData.frame)
+
+def redrawAll(app):
+    # Draw the camera image if available.
+    if app.image:
+        drawImage(app.image, 0, 0, width=app.width, height=app.height)
+    else:
+        drawLabel("No image yet!", app.width/2, app.height/2, size=20, fill="red")
+
+    # If keypoints are available and frame dimensions known,
+    # scale them to the current display size.
+    if poseData.keypoints and poseData.dimensions:
+        origWidth, origHeight = poseData.dimensions
+        scaleX = app.width / origWidth
+        scaleY = app.height / origHeight
+        for (x, y) in poseData.keypoints.values():
+            drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
+
+    drawLabel("CMU Graphics Pose Tracking", app.width/2, 20, size=20, fill='white')
+
+# ------------------ Run the App ------------------
+runApp()
