@@ -1,7 +1,7 @@
 from cmu_graphics import * 
 import cv2
 import mediapipe as mp
-
+#lines 5-41 from chatgpt
 # Initialize MediaPipe pose
 mp_pose = mp.solutions.pose
 mp_drawing = mp.solutions.drawing_utils
