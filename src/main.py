@@ -1,19 +1,41 @@
 from cmu_graphics import * 
+import cv2
+import mediapipe as mp
 
-def onAppStart(app): # does this work?
-    pass
+# Initialize MediaPipe pose
+mp_pose = mp.solutions.pose
+mp_drawing = mp.solutions.drawing_utils
+pose = mp_pose.Pose()
 
-def redrawAll(app):
-    drawCircle(app.width//2, app.height //2, 50)
-    pass
+# Start webcam
+cap = cv2.VideoCapture(0)
 
-def onKeyHold(app, keys):
-    pass
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
 
-def onKeyRelease(app, key):
-    pass
+    # Convert to RGB
+    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
-def main():
-    runApp()
+    # Process the frame and detect pose
+    results = pose.process(rgb)
 
-main()
+    # Draw pose landmarks
+    if results.pose_landmarks:
+        mp_drawing.draw_landmarks(
+            frame,
+            results.pose_landmarks,
+            mp_pose.POSE_CONNECTIONS
+        )
+
+    # Show the frame
+    cv2.imshow('Webcam Pose Detection', frame)
+
+    # Exit on 'q' key
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+# Release everything
+cap.release()
+cv2.destroyAllWindows()
