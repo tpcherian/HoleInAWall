@@ -34,12 +34,12 @@ posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 'keypoints': locationOneLo
 # Global container for sharing data between threads - chatgpt
 poseData = SimpleNamespace(keypoints={}, frame=None, dimensions=(640,480))
 
-# ------------------ Initialize MediaPipe ------------------ #put source here
+# ------------------ Initialize MediaPipe ------------------ #thank u chatgpt u helped
 mp_pose = mp.solutions.pose
 mp_drawing = mp.solutions.drawing_utils
 pose = mp_pose.Pose(min_detection_confidence=0.5, min_tracking_confidence=0.5)
 
-# ------------------ Start the Webcam ------------------ # put source here
+# ------------------ Start the Webcam ------------------ # mr chatgpt
 cap = cv2.VideoCapture(0)
 if not cap.isOpened():
     print("Error: Could not open the webcam.")
@@ -87,7 +87,7 @@ def cameraThread():
 # Start the camera capture in a daemon thread.
 threading.Thread(target=cameraThread, daemon=True).start()
 
-# ------------------ Helpers for CMU Graphics ------------------
+# helper functions
 def getCMUImage(frame): # this function is copied from chatgpt
     """
     Convert an RGB numpy array to a CMU Graphics image
@@ -139,8 +139,7 @@ def checkForCompletion(app): #chatgpt helped me with scaling
     return True
 
 
-
-# ------------------ CMU Graphics  ------------------
+# cmu graphics
 def onAppStart(app):
     app.timerDelay = 50   # roughly 20 FPS - from chatgpt
     app.image = None
@@ -246,7 +245,7 @@ def onMousePress(app, mouseX, mouseY):
         app.screen = 'game'
 
     elif app.screen == 'game':
-        print(mouseX, mouseY)
+        #print(mouseX, mouseY) used for debugging
         if app.gameOver:
             buttonWidth, buttonHeight = 100, 40
             buttonX = app.width/2 - buttonWidth/2
