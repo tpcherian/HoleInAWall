@@ -175,4 +175,4 @@ def onMousePress(app, mouseX, mouseY):
                 app.screen = 'home'
                 app.stepCount = 0
 
-runApp()
+runApp(width=1024, height=768)
