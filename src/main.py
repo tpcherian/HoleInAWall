@@ -102,6 +102,16 @@ def getCMUImage(frame):
 def distance(x0, x1, y0, y1):
     return ((x1-x0) ** 2 + (y1-y0) ** 2) ** 0.5
 
+def getTimer(difficulty):
+    if difficulty == 'Easy':
+        return 15
+    elif difficulty == 'Medium':
+        return 10
+    elif difficulty == 'Hard':
+        return 5
+    else:
+        return 10
+    
 def drawPicture(app):
     if not app.pausing:
         drawImage(app.currentPose['image'], app.width/2 - 200, app.height/2 - 250, width=500, height=700)
@@ -138,11 +148,11 @@ def onAppStart(app):
     app.timerDelay = 50   # roughly 20 FPS
     app.image = None
     app.gameOver = False
-    app.timer = 10
+    app.difficulty = 'easy'
+    app.timer = getTimer(app.difficulty)
     app.stepCount = 0
     app.score = 0
     app.screen = 'home'
-    app.difficulty = 'easy'
     app.currentPose = random.choice(posesLibrary)
     app.justScored = False
     app.pausing = False
@@ -162,19 +172,17 @@ def onStep(app):
             if checkForCompletion(app):
                 if not app.justScored:
                     app.score += 100
-                    app.timer = 10
+                    app.timer = getTimer(app.difficulty)
                     app.justScored = True
                     app.pausing = True
                     app.pauseCounter = 40
-                return
             else:
                 app.justScored = False
             if app.stepCount % 20 == 0:
                 app.timer -= 1
                 if app.timer == 0:
                     app.gameOver = True
-    elif app.screen == 'home':
-        pass
+
 
 def redrawAll(app):
     if app.screen == 'home':
@@ -235,16 +243,14 @@ def onMousePress(app, mouseX, mouseY):
         hardY = app.height/2 + 20
         if easyX <= mouseX <= easyX + buttonWidth and easyY <= mouseY <= easyY + buttonHeight:
             app.difficulty = 'Easy'
-            app.timer = 15   
-            app.screen = 'game'
         elif easyX <= mouseX <= easyX + buttonWidth and medY <= mouseY <= medY + buttonHeight:
             app.difficulty = 'Medium'
-            app.timer = 10  
-            app.screen = 'game'
         elif easyX <= mouseX <= easyX + buttonWidth and hardY <= mouseY <= hardY + buttonHeight:
             app.difficulty = 'Hard'
-            app.timer = 5    
-            app.screen = 'game'
+        else:
+            return
+        app.timer = getTimer(app.difficulty)
+        app.screen = 'game'
 
     elif app.screen == 'game':
         print(mouseX, mouseY)
