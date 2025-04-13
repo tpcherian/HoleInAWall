@@ -77,11 +77,19 @@ def onAppStart(app):
     # Set the update rate (ms delay between steps).
     app.timerDelay = 50   # roughly 20 FPS
     app.image = None
-
+    app.gameOver = False
+    app.timer = 10
+    app.stepCount = 0
 def onStep(app):
-    # Update app.image from the latest camera frame.
-    if poseData.frame is not None:
-        app.image = getCMUImage(poseData.frame)
+    if not app.gameOver:
+        # Update app.image from the latest camera frame.
+        if poseData.frame is not None:
+            app.image = getCMUImage(poseData.frame)
+        app.stepCount += 1
+        if app.stepCount % 20 == 0:
+            app.timer -= 1
+            if app.timer == 0:
+                app.gameOver = True
 
 def redrawAll(app):
     # Draw the camera image if available.
@@ -98,8 +106,31 @@ def redrawAll(app):
         scaleY = app.height / origHeight
         for (x, y) in poseData.keypoints.values():
             drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
+    if not app.gameOver:
+        drawLabel("Hole in the Wall!", app.width/2, 20, size=20, fill='white')
+        drawLabel(app.timer, app.width - 50, 20, size = 20, fill = 'white')
+    if app.gameOver:
+        drawLabel("GAME OVER", app.width/2, app.height/2 - 20, size=40, fill='red')
+        buttonWidth, buttonHeight = 100, 40
+        buttonX = app.width/2 - buttonWidth/2
+        buttonY = app.height/2 + 20
+        drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
+        drawLabel("Restart", app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
+    else:
+        drawShape(app)
 
-    drawLabel("CMU Graphics Pose Tracking", app.width/2, 20, size=20, fill='white')
+def drawShape(app):
+    pass
 
-# ------------------ Run the App ------------------
+def onMousePress(app, mouseX, mouseY):
+    if app.gameOver:
+        buttonWidth, buttonHeight = 100, 40
+        buttonX = app.width/2 - buttonWidth/2
+        buttonY = app.height/2 + 20
+        if (buttonX <= mouseX <= buttonX + buttonWidth and 
+            buttonY <= mouseY <= buttonY + buttonHeight):
+            app.gameOver = False
+            app.timer = 10
+            app.stepCount = 0
+
 runApp()
