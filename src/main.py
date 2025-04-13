@@ -6,8 +6,8 @@ from PIL import Image
 from types import SimpleNamespace
 
 #dictionaries of body location of images
-locationOneLocations = {'left_ear': (538,225), 'right_ear': (585,224), 'right_shoulder': (636,309),
-                            'left_shoulder': (495,306), 'right_wrist': (721,287), 'left_rist': (407,294), 'left_ankle': (522,730), 'right_ankle': (596,741)}
+locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220), 'right_shoulder': (525,271),
+                            'left_shoulder': (598,274), 'right_wrist': (397,284), 'left_wrist': (728,287)}
 
 #images:
 imageOne = CMUImage(Image.open("positionTwo.png"))
@@ -85,23 +85,30 @@ def distance(x0, x1, y0, y1):
 def drawPicture(app):
     drawImage(imageOne, app.width/2 - 200, app.height/2 - 250, width=500, height=700)
 
-def checkForCompletion(app, tolerance=50): #this is chatgpt
-    # Bail if we don't have live pose data
-    if not poseData.keypoints:
+def checkForCompletion(app): #chatgpt helped me with scaling
+    if not poseData.keypoints or not poseData.dimensions:
         return False
+
+    camWidth, camHeight = poseData.dimensions
+    scaleX = app.width / camWidth
+    scaleY = app.height / camHeight
 
     for bodyPart in locationOneLocations:
         if bodyPart not in poseData.keypoints:
-            return False  # missing data, can't match
+            return False  
 
         targetX, targetY = locationOneLocations[bodyPart]
-        playerX, playerY = poseData.keypoints[bodyPart]
+        rawX, rawY = poseData.keypoints[bodyPart]
+        playerX = rawX * scaleX
+        playerY = rawY * scaleY
 
         dist = distance(targetX, playerX, targetY, playerY)
-        if dist > tolerance:
-            return False  # one keypoint is too far off
+        print(f"{bodyPart}: dist = {int(dist)}")  
 
-    return True  # all points matched within tolerance
+        if dist > 50:  
+            return False
+
+    return True
 
 
 
@@ -124,7 +131,6 @@ def onStep(app):
             app.stepCount += 1
             if checkForCompletion(app):
                 app.score += 100
-                drawPicture(app)
             if app.stepCount % 20 == 0:
                 app.timer -= 1
                 if app.timer == 0:
