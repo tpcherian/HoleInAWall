@@ -34,19 +34,18 @@ posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 'keypoints': locationOneLo
 # Global container for sharing data between threads - chatgpt
 poseData = SimpleNamespace(keypoints={}, frame=None, dimensions=(640,480))
 
-# ------------------ Initialize MediaPipe ------------------
+# ------------------ Initialize MediaPipe ------------------ #put source here
 mp_pose = mp.solutions.pose
 mp_drawing = mp.solutions.drawing_utils
-# You can adjust the detection and tracking confidence if needed.
 pose = mp_pose.Pose(min_detection_confidence=0.5, min_tracking_confidence=0.5)
 
-# ------------------ Start the Webcam ------------------
+# ------------------ Start the Webcam ------------------ # put source here
 cap = cv2.VideoCapture(0)
 if not cap.isOpened():
     print("Error: Could not open the webcam.")
     exit()
 
-# ai is used for threading. lines 51 - 90 are from chatgpt
+# ai is used for threading. lines 51 - 90 are exactly from, or closely from chatgpt
 def cameraThread():
     # Continuously capture frames, detect pose, and update shared data.
     while True:
@@ -134,11 +133,9 @@ def checkForCompletion(app): #chatgpt helped me with scaling
         playerY = rawY * scaleY #ai
 
         dist = distance(targetX, playerX, targetY, playerY)
-        #print(f"{bodyPart}: dist = {int(dist)}") #this is used for debugging
-
+        #print(f'{bodyPart}: dist = {int(dist)}') #this is used for debugging
         if dist > 50:  
             return False
-
     return True
 
 
@@ -216,12 +213,8 @@ def redrawAll(app):
                 drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, size=20, fill='white')
-            # for i in locationOneLocations:
-            #     x, y = locationOneLocations[i]
-            #     drawCircle(x, y, 10, fill = 'yellow')
             drawLabel(app.timer, app.width - 50, 20, size = 20, fill = 'white')
             drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
-            #sizing images
             drawPicture(app)
         if app.gameOver:
             drawLabel('GAME OVER', app.width/2, app.height/2 - 20, size=40, fill='red')
@@ -270,5 +263,5 @@ def onMousePress(app, mouseX, mouseY):
                 app.pausing = False
                 app.pauseCounter = 0
 
-runApp(width=1024, height=768)
+runApp(width=1024, height=768) #used chatgpt to help resize canvas
 
