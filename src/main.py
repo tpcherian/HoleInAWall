@@ -83,55 +83,96 @@ def onAppStart(app):
     app.timer = 10
     app.stepCount = 0
     app.score = 0
+    app.screen = 'home'
+    app.difficulty = 'easy'
+
 def onStep(app):
-    if not app.gameOver:
-        if poseData.frame is not None:
-            app.image = getCMUImage(poseData.frame)
-        app.stepCount += 1
-        if app.stepCount % 20 == 0:
-            app.timer -= 1
-            if app.timer == 0:
-                app.gameOver = True
+    if app.screen == 'game':
+        if not app.gameOver:
+            if poseData.frame is not None:
+                app.image = getCMUImage(poseData.frame)
+            app.stepCount += 1
+            if app.stepCount % 20 == 0:
+                app.timer -= 1
+                if app.timer == 0:
+                    app.gameOver = True
+    elif app.screen == 'home':
+        pass
 
 def redrawAll(app):
-    # Draw the camera image if available.
-    if app.image:
-        drawImage(app.image, 0, 0, width=app.width, height=app.height)
-    else:
-        drawLabel('No image yet!', app.width/2, app.height/2, size=20, fill="red")
+    if app.screen == 'home':
+        drawRect(0, 0, app.width, app.height, fill="black")
+        drawLabel("Hole in the Wall!", app.width/2, app.height/2 - 120, size=40, fill="white")
+        buttonWidth, buttonHeight = 150, 50
+        easyX = app.width/2 - buttonWidth/2
+        easyY = app.height/2 - 20 - buttonHeight
+        drawRect(easyX, easyY, buttonWidth, buttonHeight, fill="lightBlue", border="white")
+        drawLabel("Easy", app.width/2, easyY + buttonHeight/2, size=20, fill="black")
+        medY = app.height/2 - buttonHeight/2
+        drawRect(easyX, medY, buttonWidth, buttonHeight, fill="lightBlue", border="white")
+        drawLabel("Medium", app.width/2, medY + buttonHeight/2, size=20, fill="black")
+        hardY = app.height/2 + 20
+        drawRect(easyX, hardY, buttonWidth, buttonHeight, fill="lightBlue", border="white")
+        drawLabel("Hard", app.width/2, hardY + buttonHeight/2, size=20, fill="black")
+        return
+    elif app.screen == 'game':
+        # Draw the camera image if available.
+        if app.image:
+            drawImage(app.image, 0, 0, width=app.width, height=app.height)
+        else:
+            drawLabel('No image yet!', app.width/2, app.height/2, size=20, fill="red")
 
-    # If keypoints are available and frame dimensions known,
-    # scale them to the current display size.
-    if poseData.keypoints and poseData.dimensions:
-        origWidth, origHeight = poseData.dimensions
-        scaleX = app.width / origWidth
-        scaleY = app.height / origHeight
-        for (x, y) in poseData.keypoints.values():
-            drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
-    if not app.gameOver:
-        drawLabel('Hole in the Wall!', app.width/2, 20, size=20, fill='white')
-        drawLabel(app.timer, app.width - 50, 20, size = 20, fill = 'white')
-        drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
-    if app.gameOver:
-        drawLabel('GAME OVER', app.width/2, app.height/2 - 20, size=40, fill='red')
-        drawLabel(f'Score: {app.score}', app.width/2, app.height/2 - 50, size=40, fill='red')
-        buttonWidth, buttonHeight = 100, 40
-        buttonX = app.width/2 - buttonWidth/2
-        buttonY = app.height/2 + 20
-        drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
-        drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
-    else:
-        drawShape(app)
+        # If keypoints are available and frame dimensions known, scale them to the current display size.
+        if poseData.keypoints and poseData.dimensions:
+            origWidth, origHeight = poseData.dimensions
+            scaleX = app.width / origWidth
+            scaleY = app.height / origHeight
+            for (x, y) in poseData.keypoints.values():
+                drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
+        if not app.gameOver:
+            drawLabel('Hole in the Wall!', app.width/2, 20, size=20, fill='white')
+            drawLabel(app.timer, app.width - 50, 20, size = 20, fill = 'white')
+            drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
+        if app.gameOver:
+            drawLabel('GAME OVER', app.width/2, app.height/2 - 20, size=40, fill='red')
+            drawLabel(f'Score: {app.score}', app.width/2, app.height/2 - 50, size=40, fill='red')
+            buttonWidth, buttonHeight = 100, 40
+            buttonX = app.width/2 - buttonWidth/2
+            buttonY = app.height/2 + 20
+            drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
+            drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
+        else:
+            drawShape(app)
 
 def onMousePress(app, mouseX, mouseY):
-    if app.gameOver:
-        buttonWidth, buttonHeight = 100, 40
-        buttonX = app.width/2 - buttonWidth/2
-        buttonY = app.height/2 + 20
-        if (buttonX <= mouseX <= buttonX + buttonWidth and 
-            buttonY <= mouseY <= buttonY + buttonHeight):
-            app.gameOver = False
-            app.timer = 10
-            app.stepCount = 0
+    if app.screen == 'home':
+        buttonWidth, buttonHeight = 150, 50
+        easyX = app.width/2 - buttonWidth/2
+        easyY = app.height/2 - 20 - buttonHeight
+        medY = app.height/2 - buttonHeight/2
+        hardY = app.height/2 + 20
+        if easyX <= mouseX <= easyX + buttonWidth and easyY <= mouseY <= easyY + buttonHeight:
+            app.difficulty = 'Easy'
+            app.timer = 15   
+            app.screen = 'game'
+        elif easyX <= mouseX <= easyX + buttonWidth and medY <= mouseY <= medY + buttonHeight:
+            app.difficulty = 'Medium'
+            app.timer = 10  
+            app.screen = 'game'
+        elif easyX <= mouseX <= easyX + buttonWidth and hardY <= mouseY <= hardY + buttonHeight:
+            app.difficulty = 'Hard'
+            app.timer = 5    
+            app.screen = 'game'
+
+    elif app.screen == 'game':
+        if app.gameOver:
+            buttonWidth, buttonHeight = 100, 40
+            buttonX = app.width/2 - buttonWidth/2
+            buttonY = app.height/2 + 20
+            if (buttonX <= mouseX <= buttonX + buttonWidth and 
+                buttonY <= mouseY <= buttonY + buttonHeight):
+                app.gameOver = False
+                app.screen = 'home'
+                app.stepCount = 0
 
 runApp()
