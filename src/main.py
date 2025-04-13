@@ -5,6 +5,9 @@ import threading
 from PIL import Image
 from types import SimpleNamespace
 
+#images:
+imageOne = CMUImage(Image.open("positionTwo.png"))
+
 # Global container for sharing data between threads.
 poseData = SimpleNamespace(keypoints={}, frame=None, dimensions=(640,480))
 
@@ -133,6 +136,8 @@ def redrawAll(app):
             drawLabel('Hole in the Wall!', app.width/2, 20, size=20, fill='white')
             drawLabel(app.timer, app.width - 50, 20, size = 20, fill = 'white')
             drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
+            #sizing images
+            drawImage(imageOne, app.width/2 - 200, app.height/2 - 250, width=400, height=700)
         if app.gameOver:
             drawLabel('GAME OVER', app.width/2, app.height/2 - 20, size=40, fill='red')
             drawLabel(f'Score: {app.score}', app.width/2, app.height/2 - 50, size=40, fill='red')
