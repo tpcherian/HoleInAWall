@@ -61,7 +61,7 @@ def cameraThread():
 # Start the camera capture in a daemon thread.
 threading.Thread(target=cameraThread, daemon=True).start()
 
-# ------------------ Helper for CMU Graphics ------------------
+# ------------------ Helpers for CMU Graphics ------------------
 def getCMUImage(frame):
     """
     Convert an RGB numpy array to a CMU Graphics image
@@ -72,17 +72,19 @@ def getCMUImage(frame):
     pilImg = Image.fromarray(frame)
     return CMUImage(pilImg)
 
+def drawShape(app):
+    pass
+
 # ------------------ CMU Graphics Callbacks ------------------
 def onAppStart(app):
-    # Set the update rate (ms delay between steps).
     app.timerDelay = 50   # roughly 20 FPS
     app.image = None
     app.gameOver = False
     app.timer = 10
     app.stepCount = 0
+    app.score = 0
 def onStep(app):
     if not app.gameOver:
-        # Update app.image from the latest camera frame.
         if poseData.frame is not None:
             app.image = getCMUImage(poseData.frame)
         app.stepCount += 1
@@ -96,7 +98,7 @@ def redrawAll(app):
     if app.image:
         drawImage(app.image, 0, 0, width=app.width, height=app.height)
     else:
-        drawLabel("No image yet!", app.width/2, app.height/2, size=20, fill="red")
+        drawLabel('No image yet!', app.width/2, app.height/2, size=20, fill="red")
 
     # If keypoints are available and frame dimensions known,
     # scale them to the current display size.
@@ -107,20 +109,19 @@ def redrawAll(app):
         for (x, y) in poseData.keypoints.values():
             drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
     if not app.gameOver:
-        drawLabel("Hole in the Wall!", app.width/2, 20, size=20, fill='white')
+        drawLabel('Hole in the Wall!', app.width/2, 20, size=20, fill='white')
         drawLabel(app.timer, app.width - 50, 20, size = 20, fill = 'white')
+        drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
     if app.gameOver:
-        drawLabel("GAME OVER", app.width/2, app.height/2 - 20, size=40, fill='red')
+        drawLabel('GAME OVER', app.width/2, app.height/2 - 20, size=40, fill='red')
+        drawLabel(f'Score: {app.score}', app.width/2, app.height/2 - 50, size=40, fill='red')
         buttonWidth, buttonHeight = 100, 40
         buttonX = app.width/2 - buttonWidth/2
         buttonY = app.height/2 + 20
         drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
-        drawLabel("Restart", app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
+        drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
     else:
         drawShape(app)
-
-def drawShape(app):
-    pass
 
 def onMousePress(app, mouseX, mouseY):
     if app.gameOver:
