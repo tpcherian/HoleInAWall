@@ -90,6 +90,10 @@ def checkForCompletion(app, tolerance=50): #this is chatgpt
     if not poseData.keypoints:
         return False
 
+    origWidth, origHeight = poseData.dimensions
+    scaleX = app.width/origWidth
+    scaleY = app.height/origHeight
+    
     for bodyPart in locationOneLocations:
         if bodyPart not in poseData.keypoints:
             return False  # missing data, can't match
