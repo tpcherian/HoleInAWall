@@ -75,7 +75,7 @@ def getCMUImage(frame):
 def drawShape(app):
     pass
 
-# ------------------ CMU Graphics Callbacks ------------------
+# ------------------ CMU Graphics  ------------------
 def onAppStart(app):
     app.timerDelay = 50   # roughly 20 FPS
     app.image = None
