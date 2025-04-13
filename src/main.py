@@ -11,13 +11,26 @@ locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220), 'right_sh
                             'left_shoulder': (598,274), 'right_wrist': (397,284), 'left_wrist': (728,287)}
 locationTwoLocations = {'left_ear': (533,244), 'right_ear': (592,245), 'right_shoulder': (508,310),
                             'left_shoulder': (616,310), 'right_wrist': (422,224), 'left_wrist': (696,222)}
+locationFourLocations = {'left_ear': (600,298), 'right_ear': (565,286), 'right_shoulder': (550,333),
+                            'left_shoulder': (607,356), 'right_wrist': (485,191), 'left_wrist': (694,453)}
+locationFiveLocations = {'left_ear': (568,295), 'right_ear': (525,298), 'right_shoulder': (512,335),
+                            'left_shoulder': (589,332), 'right_wrist': (422,244), 'left_wrist': (694,258)}
+locationSixLocations = {'left_ear': (559,294), 'right_ear': (500,284), 'right_shoulder': (480,346),
+                            'left_shoulder': (573,344), 'right_wrist': (438,179), 'left_wrist': (701,366)}
+
 
 #images:
 imageOne = CMUImage(Image.open("positionTwo.png"))
 imageTwo = CMUImage(Image.open("positionOne.png"))
+imageFour = CMUImage(Image.open("poseFour.png"))
+imageFive = CMUImage(Image.open("poseFive.png"))
+imageSix = CMUImage(Image.open("poseSix.png"))
 
 posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 'keypoints': locationOneLocations}, 
-                {'name': 'Pose 2', 'image': imageTwo, 'keypoints': locationTwoLocations}]
+                {'name': 'Pose 2', 'image': imageTwo, 'keypoints': locationTwoLocations},
+                {'name': 'Pose 4', 'image': imageFour, 'keypoints': locationFourLocations},
+                {'name': 'Pose 5', 'image': imageFive, 'keypoints': locationFiveLocations},
+                {'name': 'Pose 6', 'image': imageSix, 'keypoints': locationSixLocations}]
 
 # Global container for sharing data between threads.
 poseData = SimpleNamespace(keypoints={}, frame=None, dimensions=(640,480))
