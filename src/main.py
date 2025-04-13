@@ -8,9 +8,12 @@ from types import SimpleNamespace
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220), 'right_shoulder': (525,271),
                             'left_shoulder': (598,274), 'right_wrist': (397,284), 'left_wrist': (728,287)}
+locationTwoLocations = {'left_ear': (533,244), 'right_ear': (592,245), 'right_shoulder': (508,310),
+                            'left_shoulder': (616,310), 'right_wrist': (422,224), 'left_wrist': (696,222)}
 
 #images:
 imageOne = CMUImage(Image.open("positionTwo.png"))
+imageTwo = CMUImage(Image.open("positionOne.png"))
 
 # Global container for sharing data between threads.
 poseData = SimpleNamespace(keypoints={}, frame=None, dimensions=(640,480))
@@ -83,7 +86,7 @@ def distance(x0, x1, y0, y1):
     return ((x1-x0) ** 2 + (y1-y0) ** 2) ** 0.5
 
 def drawPicture(app):
-    drawImage(imageOne, app.width/2 - 200, app.height/2 - 250, width=500, height=700)
+    drawImage(imageTwo, app.width/2 - 200, app.height/2 - 250, width=500, height=700)
 
 def checkForCompletion(app): #chatgpt helped me with scaling
     if not poseData.keypoints or not poseData.dimensions:
@@ -97,15 +100,15 @@ def checkForCompletion(app): #chatgpt helped me with scaling
         if bodyPart not in poseData.keypoints:
             return False  
 
-        targetX, targetY = locationOneLocations[bodyPart]
+        targetX, targetY = locationTwoLocations[bodyPart]
         rawX, rawY = poseData.keypoints[bodyPart]
         playerX = rawX * scaleX
         playerY = rawY * scaleY
 
         dist = distance(targetX, playerX, targetY, playerY)
-        print(f"{bodyPart}: dist = {int(dist)}")  
+        #print(f"{bodyPart}: dist = {int(dist)}")  
 
-        if dist > 50:  
+        if dist > 100:  
             return False
 
     return True
