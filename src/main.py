@@ -4,6 +4,7 @@ import mediapipe as mp
 import threading
 from PIL import Image
 from types import SimpleNamespace
+import random
 
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220), 'right_shoulder': (525,271),
@@ -14,6 +15,9 @@ locationTwoLocations = {'left_ear': (533,244), 'right_ear': (592,245), 'right_sh
 #images:
 imageOne = CMUImage(Image.open("positionTwo.png"))
 imageTwo = CMUImage(Image.open("positionOne.png"))
+
+posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 'keypoints': locationOneLocations}, 
+                {'name': 'Pose 2', 'image': imageTwo, 'keypoints': locationTwoLocations}]
 
 # Global container for sharing data between threads.
 poseData = SimpleNamespace(keypoints={}, frame=None, dimensions=(640,480))
@@ -86,7 +90,7 @@ def distance(x0, x1, y0, y1):
     return ((x1-x0) ** 2 + (y1-y0) ** 2) ** 0.5
 
 def drawPicture(app):
-    drawImage(imageTwo, app.width/2 - 200, app.height/2 - 250, width=500, height=700)
+    drawImage(app.currentPose['image'], app.width/2 - 200, app.height/2 - 250, width=500, height=700)
 
 def checkForCompletion(app): #chatgpt helped me with scaling
     if not poseData.keypoints or not poseData.dimensions:
@@ -96,11 +100,11 @@ def checkForCompletion(app): #chatgpt helped me with scaling
     scaleX = app.width / camWidth
     scaleY = app.height / camHeight
 
-    for bodyPart in locationOneLocations:
+    for bodyPart in app.currentPose['keypoints']:
         if bodyPart not in poseData.keypoints:
             return False  
 
-        targetX, targetY = locationTwoLocations[bodyPart]
+        targetX, targetY = app.currentPose['keypoints'][bodyPart]
         rawX, rawY = poseData.keypoints[bodyPart]
         playerX = rawX * scaleX
         playerY = rawY * scaleY
@@ -125,6 +129,8 @@ def onAppStart(app):
     app.score = 0
     app.screen = 'home'
     app.difficulty = 'easy'
+    app.currentPose = random.choice(posesLibrary)
+    app.justScored = False
 
 def onStep(app):
     if app.screen == 'game':
@@ -133,7 +139,12 @@ def onStep(app):
                 app.image = getCMUImage(poseData.frame)
             app.stepCount += 1
             if checkForCompletion(app):
-                app.score += 100
+                if not app.justScored:
+                    app.score += 100
+                    app.justScored = True
+                    app.currentPose = random.choice(posesLibrary)
+                else:
+                    app.justScored = False
             if app.stepCount % 20 == 0:
                 app.timer -= 1
                 if app.timer == 0:
