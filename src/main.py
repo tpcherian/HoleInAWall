@@ -90,8 +90,7 @@ def distance(x0, x1, y0, y1):
     return ((x1-x0) ** 2 + (y1-y0) ** 2) ** 0.5
 
 def drawPicture(app):
-    if not app.pausing:
-        drawImage(app.currentPose['image'], app.width/2 - 200, app.height/2 - 250, width=500, height=700)
+    drawImage(app.currentPose['image'], app.width/2 - 200, app.height/2 - 250, width=500, height=700)
 
 def checkForCompletion(app): #chatgpt helped me with scaling
     if not poseData.keypoints or not poseData.dimensions:
@@ -132,16 +131,9 @@ def onAppStart(app):
     app.difficulty = 'easy'
     app.currentPose = random.choice(posesLibrary)
     app.justScored = False
-    app.pausing = False
-    app.pauseCounter = 0
 
 def onStep(app):
     if app.screen == 'game':
-        if app.pausing:
-            app.pauseCounter -= 1
-            if app.pauseCounter <= 0:
-                app.pausing = False
-                app.currentPose = random.choice(posesLibrary)
         if not app.gameOver:
             if poseData.frame is not None:
                 app.image = getCMUImage(poseData.frame)
@@ -149,13 +141,10 @@ def onStep(app):
             if checkForCompletion(app):
                 if not app.justScored:
                     app.score += 100
-                    app.timer = 10
                     app.justScored = True
-                    app.pausing = True
-                    app.pauseCounter = 40
-                return
-            else:
-                app.justScored = False
+                    app.currentPose = random.choice(posesLibrary)
+                else:
+                    app.justScored = False
             if app.stepCount % 20 == 0:
                 app.timer -= 1
                 if app.timer == 0:
