@@ -89,17 +89,10 @@ def checkForCompletion(app): #chatgpt helped me with scaling
     if not poseData.keypoints or not poseData.dimensions:
         return False
 
-<<<<<<< HEAD
     camWidth, camHeight = poseData.dimensions
     scaleX = app.width / camWidth
     scaleY = app.height / camHeight
 
-=======
-    origWidth, origHeight = poseData.dimensions
-    scaleX = app.width/origWidth
-    scaleY = app.height/origHeight
-    
->>>>>>> 5a16a5a4fb35db723e02e37b8b4065c1c632c2f0
     for bodyPart in locationOneLocations:
         if bodyPart not in poseData.keypoints:
             return False  
