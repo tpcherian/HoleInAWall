@@ -5,6 +5,10 @@ import threading
 from PIL import Image
 from types import SimpleNamespace
 
+#dictionaries of body location of images
+locationOneLocations = {'left_ear': (538,225), 'right_ear': (585,224), 'right_shoulder': (636,309),
+                            'left_shoulder': (495,306), 'right_wrist': (721,287), 'left_rist': (407,294), 'left_ankle': (522,730), 'right_ankle': (596,741)}
+
 #images:
 imageOne = CMUImage(Image.open("positionTwo.png"))
 
@@ -59,7 +63,7 @@ def cameraThread():
         poseData.frame = rgb
 
         # Print the keypoints to the console.
-        print(keypoints)
+        #print(keypoints)
 
 # Start the camera capture in a daemon thread.
 threading.Thread(target=cameraThread, daemon=True).start()
@@ -75,8 +79,31 @@ def getCMUImage(frame):
     pilImg = Image.fromarray(frame)
     return CMUImage(pilImg)
 
-def drawShape(app):
-    pass
+def distance(x0, x1, y0, y1):
+    return ((x1-x0) ** 2 + (y1-y0) ** 2) ** 0.5
+
+def drawPicture(app):
+    drawImage(imageOne, app.width/2 - 200, app.height/2 - 250, width=500, height=700)
+
+def checkForCompletion(app, tolerance=50): #this is chatgpt
+    # Bail if we don't have live pose data
+    if not poseData.keypoints:
+        return False
+
+    for bodyPart in locationOneLocations:
+        if bodyPart not in poseData.keypoints:
+            return False  # missing data, can't match
+
+        targetX, targetY = locationOneLocations[bodyPart]
+        playerX, playerY = poseData.keypoints[bodyPart]
+
+        dist = distance(targetX, playerX, targetY, playerY)
+        if dist > tolerance:
+            return False  # one keypoint is too far off
+
+    return True  # all points matched within tolerance
+
+
 
 # ------------------ CMU Graphics  ------------------
 def onAppStart(app):
@@ -95,6 +122,9 @@ def onStep(app):
             if poseData.frame is not None:
                 app.image = getCMUImage(poseData.frame)
             app.stepCount += 1
+            if checkForCompletion(app):
+                app.score += 100
+                drawPicture(app)
             if app.stepCount % 20 == 0:
                 app.timer -= 1
                 if app.timer == 0:
@@ -134,10 +164,13 @@ def redrawAll(app):
                 drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, size=20, fill='white')
+            # for i in locationOneLocations:
+            #     x, y = locationOneLocations[i]
+            #     drawCircle(x, y, 10, fill = 'yellow')
             drawLabel(app.timer, app.width - 50, 20, size = 20, fill = 'white')
             drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
             #sizing images
-            drawImage(imageOne, app.width/2 - 200, app.height/2 - 250, width=400, height=700)
+            drawPicture(app)
         if app.gameOver:
             drawLabel('GAME OVER', app.width/2, app.height/2 - 20, size=40, fill='red')
             drawLabel(f'Score: {app.score}', app.width/2, app.height/2 - 50, size=40, fill='red')
@@ -147,7 +180,7 @@ def redrawAll(app):
             drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
             drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
         else:
-            drawShape(app)
+            drawPicture(app)
 
 def onMousePress(app, mouseX, mouseY):
     if app.screen == 'home':
@@ -170,6 +203,7 @@ def onMousePress(app, mouseX, mouseY):
             app.screen = 'game'
 
     elif app.screen == 'game':
+        print(mouseX, mouseY)
         if app.gameOver:
             buttonWidth, buttonHeight = 100, 40
             buttonX = app.width/2 - buttonWidth/2
@@ -181,3 +215,4 @@ def onMousePress(app, mouseX, mouseY):
                 app.stepCount = 0
 
 runApp(width=1024, height=768)
+
