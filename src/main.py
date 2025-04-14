@@ -6,6 +6,8 @@ from PIL import Image
 from types import SimpleNamespace
 import random
 
+#open photos in paint3d and you can reset the background to be transparent
+
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220), 'right_shoulder': (525,271),
                             'left_shoulder': (598,274), 'right_wrist': (397,284), 'left_wrist': (728,287)}
@@ -34,12 +36,12 @@ posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 'keypoints': locationOneLo
 # Global container for sharing data between threads - chatgpt
 poseData = SimpleNamespace(keypoints={}, frame=None, dimensions=(640,480))
 
-# ------------------ Initialize MediaPipe ------------------ #thank u chatgpt u helped
+# MediaPipe #thank u chatgpt u helped
 mp_pose = mp.solutions.pose
 mp_drawing = mp.solutions.drawing_utils
 pose = mp_pose.Pose(min_detection_confidence=0.5, min_tracking_confidence=0.5)
 
-# ------------------ Start the Webcam ------------------ # mr chatgpt
+# Webcam # mr chatgpt
 cap = cv2.VideoCapture(0)
 if not cap.isOpened():
     print("Error: Could not open the webcam.")
