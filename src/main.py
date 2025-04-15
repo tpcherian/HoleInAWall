@@ -155,6 +155,8 @@ def onAppStart(app):
     app.justScored = False
     app.pausing = False
     app.pauseCounter = 0
+    app.capturedPhotos = []
+
 
 def onStep(app):
     if app.screen == 'game':
@@ -169,6 +171,9 @@ def onStep(app):
             app.stepCount += 1
             if checkForCompletion(app):
                 if not app.justScored:
+                    if poseData.frame is not None and len(app.capturedPhotos) < 12:
+                        newImage = Image.fromarray(poseData.frame)
+                        app.capturedPhotos.append(CMUImage(newImage))
                     app.score += 100
                     app.timer = getTimer(app.difficulty)
                     app.justScored = True
@@ -218,11 +223,23 @@ def redrawAll(app):
             drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
             drawPicture(app)
         if app.gameOver:
-            drawLabel('GAME OVER', app.width/2, app.height/2 - 20, size=40, fill='red')
-            drawLabel(f'Score: {app.score}', app.width/2, app.height/2 - 50, size=40, fill='red')
+            drawRect(0,0, app.width, app.height, fill = 'gold')
+            drawLabel('GAME OVER', app.width/2, 100, size=40, fill='red', bold = True)
+            drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, fill='red', bold = True)
+            galleryX = 50
+            galleryY = app.height/2 
+            photoSize = 150
+            photosPerRow = 6
+            i = 0
+            while i < len(app.capturedPhotos):
+                photo = app.capturedPhotos[i]
+                x = galleryX + (i % photosPerRow) * (photoSize + 10)
+                y = galleryY + (i // photosPerRow) * (photoSize + 10)
+                drawImage(photo, x, y, width=photoSize, height=photoSize)
+                i += 1
             buttonWidth, buttonHeight = 100, 40
             buttonX = app.width/2 - buttonWidth/2
-            buttonY = app.height/2 + 20
+            buttonY = app.height/4 + 60
             drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
             drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
         else:
@@ -251,7 +268,7 @@ def onMousePress(app, mouseX, mouseY):
         if app.gameOver:
             buttonWidth, buttonHeight = 100, 40
             buttonX = app.width/2 - buttonWidth/2
-            buttonY = app.height/2 + 20
+            buttonY = app.height/4 + 60
             if (buttonX <= mouseX <= buttonX + buttonWidth and 
                 buttonY <= mouseY <= buttonY + buttonHeight):
                 app.gameOver = False
@@ -263,6 +280,7 @@ def onMousePress(app, mouseX, mouseY):
                 app.justScored = False
                 app.pausing = False
                 app.pauseCounter = 0
+                app.capturedPhotos = []
 
 runApp(width=1024, height=768) #used chatgpt to help resize canvas
 
