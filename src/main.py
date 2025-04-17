@@ -6,8 +6,6 @@ from PIL import Image
 from types import SimpleNamespace
 import random
 
-#open photos in paint3d and you can reset the background to be transparent
-
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220), 'right_shoulder': (525,271),
                             'left_shoulder': (598,274), 'right_wrist': (397,284), 'left_wrist': (728,287)}
@@ -24,7 +22,7 @@ locationSixLocations = {'left_ear': (559,294), 'right_ear': (500,284), 'right_sh
 imageOne = CMUImage(Image.open("positionTwofix.png"))
 imageTwo = CMUImage(Image.open("positionOnefix.png"))
 imageFour = CMUImage(Image.open("poseFourfix.png"))
-imageFive = CMUImage(Image.open("poseFivefix.png"))
+imageFive = CMUImage(Image.open("poseFivefixed.png"))
 imageSix = CMUImage(Image.open("poseSixfix.png"))
 
 posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 'keypoints': locationOneLocations}, 
