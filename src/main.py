@@ -153,19 +153,35 @@ def onAppStart(app):
     app.justScored = False
     app.pausing = False
     app.pauseCounter = 0
+    app.calibrating = False
+    app.calibrationCounter = 0
     app.capturedPhotos = []
 
 
 def onStep(app):
     if app.screen == 'game':
+        # Always update the camera image
+        if poseData.frame is not None:
+            app.image = getCMUImage(poseData.frame)
+        # --- Calibration Phase ---
+        if app.calibrating:
+            if len(poseData.keypoints) >= 30:
+                app.calibrationCounter += 1
+            else:
+                app.calibrationCounter = 0
+            if app.calibrationCounter >= 20:  # ~1 second of steady visibility
+                app.calibrating = False
+                app.timer = getTimer(app.difficulty)
+                app.stepCount = 0
+            return  # Skip game logic during calibration
+        # --- Pause Phase (between rounds) ---
         if app.pausing:
             app.pauseCounter -= 1
             if app.pauseCounter <= 0:
                 app.pausing = False
                 app.currentPose = random.choice(posesLibrary)
+        # --- Main Game Logic ---
         if not app.gameOver:
-            if poseData.frame is not None:
-                app.image = getCMUImage(poseData.frame)
             app.stepCount += 1
             if checkForCompletion(app):
                 if not app.justScored:
@@ -179,6 +195,7 @@ def onStep(app):
                     app.pauseCounter = 40
             else:
                 app.justScored = False
+            # Decrease timer every second
             if app.stepCount % 20 == 0:
                 app.timer -= 1
                 if app.timer == 0:
@@ -242,7 +259,11 @@ def redrawAll(app):
             drawImage(app.image, 0, 0, width=app.width, height=app.height)
         else:
             drawLabel('No image yet!', app.width/2, app.height/2, size=20, fill="red")
-
+        if app.calibrating:
+            drawRect(0, 0, app.width, app.height, fill='black', opacity=80)
+            drawLabel("Calibrating...", app.width/2, app.height/2 - 20, size=40, fill='white', bold=True)
+            drawLabel("Step into the frame to begin", app.width/2, app.height/2 + 20, size=24, fill='lightGray')
+            return
         # If keypoints are available and frame dimensions known, scale them to the current display size.
         if poseData.keypoints and poseData.dimensions:
             origWidth, origHeight = poseData.dimensions
@@ -277,7 +298,6 @@ def onMousePress(app, mouseX, mouseY):
             elif hardY <= mouseY <= hardY + buttonHeight:
                 app.difficulty = 'Hard'
                 app.screen = 'modeSelect'
-
     elif app.screen == 'modeSelect':
         buttonWidth, buttonHeight = 150, 50
         x = app.width/2 - buttonWidth/2
@@ -286,13 +306,15 @@ def onMousePress(app, mouseX, mouseY):
         if x <= mouseX <= x + buttonWidth:
             if oneY <= mouseY <= oneY + buttonHeight:
                 app.screen = 'game'
-                app.timer = getTimer(app.difficulty)
-                # set 1-player mode
+                app.calibrating = True
+                app.calibrationCounter = 0
+                app.image = None  # optional: clears old image
             elif twoY <= mouseY <= twoY + buttonHeight:
                 app.screen = 'game'
-                app.timer = getTimer(app.difficulty)
+                app.calibrating = True
+                app.calibrationCounter = 0
+                app.image = None
                 # future: set 2-player mode
-
     elif app.screen == 'game':
         #print(mouseX, mouseY) used for debugging
         if app.gameOver:
