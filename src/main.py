@@ -184,35 +184,58 @@ def onStep(app):
                 if app.timer == 0:
                     app.gameOver = True
 
+#redrawAll helpers
+def drawHomeScreen(app):
+    drawRect(0, 0, app.width, app.height, fill="black")
+    drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 120, size=40, fill='white')
+    buttonWidth, buttonHeight = 150, 50
+    easyX = app.width/2 - buttonWidth/2
+    easyY = app.height/2 - 20 - buttonHeight
+    drawRect(easyX, easyY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
+    drawLabel('Easy', app.width/2, easyY + buttonHeight/2, size=20, fill="black")
+    medY = app.height/2 - buttonHeight/2
+    drawRect(easyX, medY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
+    drawLabel('Medium', app.width/2, medY + buttonHeight/2, size=20, fill='black')
+    hardY = app.height/2 + 20
+    drawRect(easyX, hardY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
+    drawLabel('Hard', app.width/2, hardY + buttonHeight/2, size=20, fill="black")
+def drawModeScreen(app):
+    drawRect(0, 0, app.width, app.height, fill='darkGray')
+    drawLabel('Select Game Mode', app.width/2, app.height/2 - 100, size=40, fill='white', bold=True)
+    buttonWidth, buttonHeight = 150, 50
+    x = app.width/2 - buttonWidth/2
+    drawRect(x, app.height/2 - 30, buttonWidth, buttonHeight, fill='lightBlue', border='white')
+    drawLabel('1 Player', app.width/2, app.height/2 - 30 + buttonHeight/2, size=20, fill='black')
+    drawRect(x, app.height/2 + 30, buttonWidth, buttonHeight, fill='lightBlue', border='white')
+    drawLabel('2 Player', app.width/2, app.height/2 + 30 + buttonHeight/2, size=20, fill='black')
+   
+def drawGameOverScreen(app):
+    drawRect(0,0, app.width, app.height, fill = 'gold')
+    drawLabel('GAME OVER', app.width/2, 100, size=40, fill='red', bold = True)
+    drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, fill='red', bold = True)
+    galleryX = 50
+    galleryY = app.height/2 
+    photoSize = 150
+    photosPerRow = 6
+    i = 0
+    while i < len(app.capturedPhotos):
+        photo = app.capturedPhotos[i]
+        x = galleryX + (i % photosPerRow) * (photoSize + 10)
+        y = galleryY + (i // photosPerRow) * (photoSize + 10)
+        drawImage(photo, x, y, width=photoSize, height=photoSize)
+        i += 1
+    buttonWidth, buttonHeight = 100, 40
+    buttonX = app.width/2 - buttonWidth/2
+    buttonY = app.height/4 + 60
+    drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
+    drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
 
 def redrawAll(app):
     if app.screen == 'home':
-        drawRect(0, 0, app.width, app.height, fill="black")
-        drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 120, size=40, fill='white')
-        buttonWidth, buttonHeight = 150, 50
-        easyX = app.width/2 - buttonWidth/2
-        easyY = app.height/2 - 20 - buttonHeight
-        drawRect(easyX, easyY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
-        drawLabel('Easy', app.width/2, easyY + buttonHeight/2, size=20, fill="black")
-        medY = app.height/2 - buttonHeight/2
-        drawRect(easyX, medY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
-        drawLabel('Medium', app.width/2, medY + buttonHeight/2, size=20, fill='black')
-        hardY = app.height/2 + 20
-        drawRect(easyX, hardY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
-        drawLabel('Hard', app.width/2, hardY + buttonHeight/2, size=20, fill="black")
+        drawHomeScreen(app)
         return
     elif app.screen == 'modeSelect':
-        drawRect(0, 0, app.width, app.height, fill='darkGray')
-        drawLabel('Select Game Mode', app.width/2, app.height/2 - 100, size=40, fill='white', bold=True)
-
-        buttonWidth, buttonHeight = 150, 50
-        x = app.width/2 - buttonWidth/2
-
-        drawRect(x, app.height/2 - 30, buttonWidth, buttonHeight, fill='lightBlue', border='white')
-        drawLabel('1 Player', app.width/2, app.height/2 - 30 + buttonHeight/2, size=20, fill='black')
-
-        drawRect(x, app.height/2 + 30, buttonWidth, buttonHeight, fill='lightBlue', border='white')
-        drawLabel('2 Player', app.width/2, app.height/2 + 30 + buttonHeight/2, size=20, fill='black')
+        drawModeScreen(app)
     elif app.screen == 'game':
         # Draw the camera image if available.
         if app.image:
@@ -233,25 +256,7 @@ def redrawAll(app):
             drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
             drawPicture(app)
         if app.gameOver:
-            drawRect(0,0, app.width, app.height, fill = 'gold')
-            drawLabel('GAME OVER', app.width/2, 100, size=40, fill='red', bold = True)
-            drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, fill='red', bold = True)
-            galleryX = 50
-            galleryY = app.height/2 
-            photoSize = 150
-            photosPerRow = 6
-            i = 0
-            while i < len(app.capturedPhotos):
-                photo = app.capturedPhotos[i]
-                x = galleryX + (i % photosPerRow) * (photoSize + 10)
-                y = galleryY + (i // photosPerRow) * (photoSize + 10)
-                drawImage(photo, x, y, width=photoSize, height=photoSize)
-                i += 1
-            buttonWidth, buttonHeight = 100, 40
-            buttonX = app.width/2 - buttonWidth/2
-            buttonY = app.height/4 + 60
-            drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
-            drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
+            drawGameOverScreen(app)
         else:
             drawPicture(app)
 
