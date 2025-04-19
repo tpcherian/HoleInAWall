@@ -53,12 +53,15 @@ def cameraThread():
         if not ret:
             continue
 
+        flippedFrame = cv2.flip(frame, 1)
+
+
         # Get the original frame dimensions.
-        height, width, _ = frame.shape
+        height, width, _ = flippedFrame.shape
         poseData.dimensions = (width, height)
 
         # Convert the frame from BGR to RGB.
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        rgb = cv2.cvtColor(flippedFrame, cv2.COLOR_BGR2RGB)
         
         # Process the frame to detect pose landmarks.
         results = pose.process(rgb)
@@ -66,7 +69,7 @@ def cameraThread():
 
         if results.pose_landmarks:
             # (Optional) Draw landmarks on the original frame for debugging:
-            mp_drawing.draw_landmarks(frame, results.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+            mp_drawing.draw_landmarks(flippedFrame, results.pose_landmarks, mp_pose.POSE_CONNECTIONS)
             landmarks = results.pose_landmarks.landmark
 
             for idx, lm in enumerate(landmarks):
@@ -185,9 +188,16 @@ def onStep(app):
             app.stepCount += 1
             if checkForCompletion(app):
                 if not app.justScored:
+                     # Capture the original frame (before drawing)
                     if poseData.frame is not None and len(app.capturedPhotos) < 12:
-                        newImage = Image.fromarray(poseData.frame)
-                        app.capturedPhotos.append(CMUImage(newImage))
+                        ret, originalFrameForCapture = cap.read()
+                        if ret:
+                            originalFrameBGR = originalFrameForCapture
+                            colorConversionCode = cv2.COLOR_BGR2RGB
+                            rgbFrameForCapture = cv2.cvtColor(originalFrameBGR, colorConversionCode)
+                            imageFromArray = Image.fromarray(rgbFrameForCapture)
+                            capturedImage = CMUImage(imageFromArray)
+                            app.capturedPhotos.append(capturedImage)
                     app.score += 100
                     app.timer = getTimer(app.difficulty)
                     app.justScored = True
@@ -227,7 +237,7 @@ def drawModeScreen(app):
     drawLabel('2 Player', app.width/2, app.height/2 + 30 + buttonHeight/2, size=20, fill='black')
    
 def drawGameOverScreen(app):
-    drawRect(0,0, app.width, app.height, fill = 'gold')
+    drawRect(0,0, app.width, app.height, fill = 'white')
     drawLabel('GAME OVER', app.width/2, 100, size=40, fill='red', bold = True)
     drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, fill='red', bold = True)
     galleryX = 50
