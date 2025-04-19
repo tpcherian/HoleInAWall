@@ -13,7 +13,8 @@ Luke:
 Srikar:
 -cleaned up code / helpers
 -Helped implement initial camera tracking
--
+-matched sillouettes to camera tracking
+   -tracked locations of sillouettes' body parts
 
 
 
