@@ -3,12 +3,23 @@ the code are predominantly your own original contributions, as described in
 the TP document: 
 https://www.cs.cmu.edu/~112/notes/term-project-and-hack112.html#personal-contributions
 
-Example: 
+Luke:
+ -Helped implement initial camera tracking
+ -created home screen + game over screen
+ -edited the photos of sillouettes
+ -created photo gallery 
+ -started a callibration screen
 
-koz
- - Wrote the Enemy class in game_logic.py
- - ...
-mdtaylor
- - Designed and coded the main game screen
- - ...
------------------------------------->
+Srikar:
+-cleaned up code / helpers
+-Helped implement initial camera tracking
+-
+
+
+
+Thomas:
+-lined up body tracker to the poses we created
+-Helped implement initial camera tracking
+-fixed issues with camera being inverted
+-graphics of the game screen
+
