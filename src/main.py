@@ -84,8 +84,7 @@ def cameraThread():
         poseData.keypoints = keypoints
         poseData.frame = rgb
 
-        # Print the keypoints to the console.
-        #print(keypoints)
+        #print(keypoints)    #used for debuging
 
 # Start the camera capture in a daemon thread.
 threading.Thread(target=cameraThread, daemon=True).start()
@@ -166,29 +165,28 @@ def onStep(app):
         # Always update the camera image
         if poseData.frame is not None:
             app.image = getCMUImage(poseData.frame)
-        # --- Calibration Phase ---
+        # calibration
         if app.calibrating:
             if len(poseData.keypoints) >= 30:
                 app.calibrationCounter += 1
             else:
                 app.calibrationCounter = 0
-            if app.calibrationCounter >= 20:  # ~1 second of steady visibility
+            if app.calibrationCounter >= 21: 
                 app.calibrating = False
                 app.timer = getTimer(app.difficulty)
                 app.stepCount = 0
-            return  # Skip game logic during calibration
-        # --- Pause Phase (between rounds) ---
+            return  
+        # pausing between poses
         if app.pausing:
             app.pauseCounter -= 1
             if app.pauseCounter <= 0:
                 app.pausing = False
                 app.currentPose = random.choice(posesLibrary)
-        # --- Main Game Logic ---
+        # game logic
         if not app.gameOver:
             app.stepCount += 1
             if checkForCompletion(app):
                 if not app.justScored:
-                     # Capture the original frame (before drawing)
                     if poseData.frame is not None and len(app.capturedPhotos) < 12:
                         ret, originalFrameForCapture = cap.read()
                         if ret:
@@ -264,7 +262,6 @@ def redrawAll(app):
     elif app.screen == 'modeSelect':
         drawModeScreen(app)
     elif app.screen == 'game':
-        # Draw the camera image if available.
         if app.image:
             drawImage(app.image, 0, 0, width=app.width, height=app.height)
         else:
@@ -275,6 +272,7 @@ def redrawAll(app):
             drawLabel("Step into the frame to begin", app.width/2, app.height/2 + 20, size=24, fill='lightGray')
             return
         # If keypoints are available and frame dimensions known, scale them to the current display size.
+        #next 4 lines crafted using chatgpt
         if poseData.keypoints and poseData.dimensions:
             origWidth, origHeight = poseData.dimensions
             scaleX = app.width / origWidth
