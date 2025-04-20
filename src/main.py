@@ -171,7 +171,7 @@ def onStep(app):
                 app.calibrationCounter += 1
             else:
                 app.calibrationCounter = 0
-            if app.calibrationCounter >= 21: 
+            if app.calibrationCounter >= 20: 
                 app.calibrating = False
                 app.timer = getTimer(app.difficulty)
                 app.stepCount = 0
