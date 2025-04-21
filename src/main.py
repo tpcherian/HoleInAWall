@@ -163,6 +163,7 @@ def onAppStart(app):
     app.colorList = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink']
     app.colorIndex = 0
     app.fadeProgress = 0
+    app.gameOverTextSize = 0
 
 def getBlendedColor(colorA, colorB, t):
     rgbColors =  {
@@ -189,6 +190,10 @@ def onStep(app):
         app.fadeProgress = 0
         app.colorIndex += 1
     
+    app.gameOverTextSize += 5
+    if app.gameOverTextSize > 100:
+        app.gameOverTextSize = 40
+
     if app.screen == 'game':
         # Always update the camera image
         if poseData.frame is not None:
@@ -297,7 +302,7 @@ def drawGameOverScreen(app):
     # Draw gradient background
     drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, blendColor2, start='top'))
     
-    drawLabel('GAME OVER', app.width/2, 100, size=40, fill='red', bold = True)
+    drawLabel('GAME OVER', app.width/2, 100, size=app.gameOverTextSize, fill='red', bold=True)
     drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, fill='red', bold = True)
     galleryX = 50
     galleryY = app.height/2 
