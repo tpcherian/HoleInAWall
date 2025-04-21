@@ -265,8 +265,18 @@ def drawHomeScreen(app):
     drawLabel('Hard', app.width/2, hardY + buttonHeight/2, size=20, fill="black")
 
 def drawModeScreen(app):
-    drawRect(0, 0, app.width, app.height, fill='darkGray')
-    drawLabel('Select Game Mode', app.width/2, app.height/2 - 100, size=40, fill='white', bold=True)
+    # Get current and next colors
+    baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
+    baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
+
+    # Blend the colors smoothly
+    t = app.fadeProgress / 100
+    blendColor1 = getBlendedColor(baseColor1, baseColor2, t)
+    blendColor2 = getBlendedColor(baseColor2, baseColor1, t)
+
+    # Draw gradient background
+    drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, blendColor2, start='top'))
+    drawLabel('Select Game Mode', app.width/2, app.height/2 - 100, size=40, fill='black', bold=True)
     buttonWidth, buttonHeight = 150, 50
     x = app.width/2 - buttonWidth/2
     drawRect(x, app.height/2 - 30, buttonWidth, buttonHeight, fill='lightBlue', border='white')
@@ -275,7 +285,18 @@ def drawModeScreen(app):
     drawLabel('2 Player', app.width/2, app.height/2 + 30 + buttonHeight/2, size=20, fill='black')
    
 def drawGameOverScreen(app):
-    drawRect(0,0, app.width, app.height, fill = 'white')
+    # Get current and next colors
+    baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
+    baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
+
+    # Blend the colors smoothly
+    t = app.fadeProgress / 100
+    blendColor1 = getBlendedColor(baseColor1, baseColor2, t)
+    blendColor2 = getBlendedColor(baseColor2, baseColor1, t)
+
+    # Draw gradient background
+    drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, blendColor2, start='top'))
+    
     drawLabel('GAME OVER', app.width/2, 100, size=40, fill='red', bold = True)
     drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, fill='red', bold = True)
     galleryX = 50
@@ -294,6 +315,14 @@ def drawGameOverScreen(app):
     buttonY = app.height/4 + 60
     drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='black')
     drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
+
+def getScoreColor(app):
+    if app.justScored:
+        return 'yellow'
+    elif app.timer <= 3:
+        return 'red'
+    else:
+        return 'black'
 
 def redrawAll(app):
     if app.screen == 'home':
@@ -321,8 +350,8 @@ def redrawAll(app):
                 drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, size=20, fill='white')
-            drawLabel(app.timer, app.width - 50, 20, size = 20, fill = 'white')
-            drawLabel(f'Score: {app.score}', app.width/2, 50, size=20, fill='white')
+            drawLabel(app.timer, app.width - 50, 20, size = 30, fill = getScoreColor(app), bold=True)
+            drawLabel(f'Score: {app.score}', app.width/2, 50, size=30, fill=getScoreColor(app), bold = True)
             drawPicture(app)
         if app.gameOver:
             drawGameOverScreen(app)
