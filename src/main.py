@@ -71,7 +71,7 @@ def cameraThread():
 
         if results.pose_landmarks:
             # (Optional) Draw landmarks on the original frame for debugging:
-            mp_drawing.draw_landmarks(flippedFrame, results.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+            #mp_drawing.draw_landmarks(flippedFrame, results.pose_landmarks, mp_pose.POSE_CONNECTIONS)
             landmarks = results.pose_landmarks.landmark
 
             for idx, lm in enumerate(landmarks):
@@ -159,6 +159,7 @@ def onAppStart(app):
     app.pauseCounter = 0
     app.calibrating = False
     app.calibrationCounter = 0
+    app.calibrationPose = posesLibrary[0]
     app.capturedPhotos = []
     app.colorList = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink']
     app.colorIndex = 0
@@ -184,31 +185,39 @@ def getBlendedColor(colorA, colorB, t):
     b = int(b1 + (b2 - b1) * t)
     return rgb(r, g, b)
 
+def hasRequiredKeypoints():
+    bodyParts = ['left_ear', 'right_ear', 'left_knee', 'right_knee', 'left_wrist', 'right_wrist', 'left_shoulder', 'right_shoulder']
+    if not poseData.keypoints:
+        return False
+    for part in bodyParts:
+        if part not in poseData.keypoints:
+            return False
+    return True
+
 def onStep(app):
     app.fadeProgress += 1
     if app.fadeProgress >= 100:
         app.fadeProgress = 0
         app.colorIndex += 1
-    
     app.gameOverTextSize += 5
     if app.gameOverTextSize > 100:
         app.gameOverTextSize = 40
-
     if app.screen == 'game':
         # Always update the camera image
         if poseData.frame is not None:
             app.image = getCMUImage(poseData.frame)
         # calibration
         if app.calibrating:
-            if len(poseData.keypoints) >= 30:
+            if checkForCompletion(app):
                 app.calibrationCounter += 1
+                if app.calibrationCounter >= 20:    
+                    app.calibrating = False
+                    app.timer = getTimer(app.difficulty)
+                    app.stepCount = 0
+                    app.currentPose = random.choice(posesLibrary)
             else:
                 app.calibrationCounter = 0
-            if app.calibrationCounter >= 20: 
-                app.calibrating = False
-                app.timer = getTimer(app.difficulty)
-                app.stepCount = 0
-            return  
+            return 
         # pausing between poses
         if app.pausing:
             app.pauseCounter -= 1
@@ -341,18 +350,17 @@ def redrawAll(app):
         else:
             drawLabel('No image yet!', app.width/2, app.height/2, size=20, fill="red")
         if app.calibrating:
-            drawRect(0, 0, app.width, app.height, fill='black', opacity=80)
-            drawLabel("Calibrating...", app.width/2, app.height/2 - 20, size=40, fill='white', bold=True)
-            drawLabel("Step into the frame to begin", app.width/2, app.height/2 + 20, size=24, fill='lightGray')
+            drawLabel("Calibrating...", app.width/2, 100, size=40, fill='white', bold=True)
+            drawLabel('Match the pose to begin!', app.width/2, 130, size=24, fill='lightGray')
+            drawImage(app.calibrationPose['image'], app.width/2 - 200, app.height/2 - 250, width=500, height=700)
             return
-        # If keypoints are available and frame dimensions known, scale them to the current display size.
         #next 4 lines crafted using chatgpt
-        if poseData.keypoints and poseData.dimensions:
-            origWidth, origHeight = poseData.dimensions
-            scaleX = app.width / origWidth
-            scaleY = app.height / origHeight
-            for (x, y) in poseData.keypoints.values():
-                drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
+        #if poseData.keypoints and poseData.dimensions:
+         #   origWidth, origHeight = poseData.dimensions
+          #  scaleX = app.width / origWidth
+           # scaleY = app.height / origHeight
+            #for (x, y) in poseData.keypoints.values():
+             #   drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, size=20, fill='white')
             drawLabel(app.timer, app.width - 50, 20, size = 30, fill = getScoreColor(app), bold=True)
@@ -387,15 +395,17 @@ def onMousePress(app, mouseX, mouseY):
         twoY = app.height/2 + 30
         if x <= mouseX <= x + buttonWidth:
             if oneY <= mouseY <= oneY + buttonHeight:
-                app.screen = 'game'
                 app.calibrating = True
+                app.screen = 'game'
                 app.calibrationCounter = 0
-                app.image = None  # optional: clears old image
+                app.currentPose = app.calibrationPose
+                app.image = None
             elif twoY <= mouseY <= twoY + buttonHeight:
                 app.screen = 'game'
                 app.calibrating = True
                 app.calibrationCounter = 0
                 app.image = None
+                app.currentPose = app.calibrationPose
                 # future: set 2-player mode
     elif app.screen == 'game':
         #print(mouseX, mouseY) used for debugging
