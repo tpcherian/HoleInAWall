@@ -1,3 +1,4 @@
+import math
 from cmu_graphics import *
 import cv2
 import mediapipe as mp
@@ -5,6 +6,7 @@ import threading
 from PIL import Image
 from types import SimpleNamespace
 import random
+import colorsys
 
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220), 'right_shoulder': (525,271),
@@ -117,7 +119,7 @@ def drawPicture(app):
     if not app.pausing:
         drawImage(app.currentPose['image'], app.width/2 - 200, app.height/2 - 250, width=500, height=700)
 
-def checkForCompletion(app): #chatgpt helped me with scaling
+def checkForCompletion(app): #chatgpt helped with scaling
     if not poseData.keypoints or not poseData.dimensions:
         return False
 
@@ -158,9 +160,35 @@ def onAppStart(app):
     app.calibrating = False
     app.calibrationCounter = 0
     app.capturedPhotos = []
+    app.colorList = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink']
+    app.colorIndex = 0
+    app.fadeProgress = 0
 
+def getBlendedColor(colorA, colorB, t):
+    rgbColors =  {
+        'red': (255, 0, 0),
+        'orange': (255, 165, 0),
+        'yellow': (255, 255, 0),
+        'green': (0, 128, 0),
+        'cyan': (0, 255, 255),
+        'blue': (0, 0, 255),
+        'purple': (128, 0, 128),
+        'pink': (255, 192, 203)
+        }
+    # Interpolates between two colors at ratio t (0.0 to 1.0)
+    r1, g1, b1 = rgbColors[colorA]
+    r2, g2, b2 = rgbColors[colorB]
+    r = int(r1 + (r2 - r1) * t)
+    g = int(g1 + (g2 - g1) * t)
+    b = int(b1 + (b2 - b1) * t)
+    return rgb(r, g, b)
 
 def onStep(app):
+    app.fadeProgress += 1
+    if app.fadeProgress >= 100:
+        app.fadeProgress = 0
+        app.colorIndex += 1
+    
     if app.screen == 'game':
         # Always update the camera image
         if poseData.frame is not None:
@@ -211,8 +239,19 @@ def onStep(app):
 
 #redrawAll helpers
 def drawHomeScreen(app):
-    drawRect(0, 0, app.width, app.height, fill="black")
-    drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 120, size=40, fill='white')
+    # Get current and next colors
+    baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
+    baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
+
+    # Blend the colors smoothly
+    t = app.fadeProgress / 100
+    blendColor1 = getBlendedColor(baseColor1, baseColor2, t)
+    blendColor2 = getBlendedColor(baseColor2, baseColor1, t)
+
+    # Draw gradient background
+    drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, blendColor2, start='top'))
+        
+    drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 120, size=40, fill='black')
     buttonWidth, buttonHeight = 150, 50
     easyX = app.width/2 - buttonWidth/2
     easyY = app.height/2 - 20 - buttonHeight
@@ -224,6 +263,7 @@ def drawHomeScreen(app):
     hardY = app.height/2 + 20
     drawRect(easyX, hardY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
     drawLabel('Hard', app.width/2, hardY + buttonHeight/2, size=20, fill="black")
+
 def drawModeScreen(app):
     drawRect(0, 0, app.width, app.height, fill='darkGray')
     drawLabel('Select Game Mode', app.width/2, app.height/2 - 100, size=40, fill='white', bold=True)
