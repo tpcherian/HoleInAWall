@@ -261,7 +261,7 @@ def drawModeScreen(app):
     # Draw gradient background
     drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, blendColor2, start='top'))
         
-    drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 120, size=40, fill='black')
+    drawLabel('Choose your difficulty!', app.width/2, app.height/2 - 120, size=40, fill='black')
     buttonWidth, buttonHeight = 150, 50
     easyX = app.width/2 - buttonWidth/2
     easyY = app.height/2 - 20 - buttonHeight
@@ -286,6 +286,7 @@ def drawHomeScreen(app):
 
     # Draw gradient background
     drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, blendColor2, start='top'))
+    drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 200, size=50, fill='black')
     drawLabel('Select Game Mode', app.width/2, app.height/2 - 100, size=40, fill='black', bold=True)
     buttonWidth, buttonHeight = 150, 50
     x = app.width/2 - buttonWidth/2
