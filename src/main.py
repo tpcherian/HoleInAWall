@@ -35,7 +35,11 @@ imageTwo = CMUImage(Image.open("positionOnefix.png"))
 imageFour = CMUImage(Image.open("poseFourfix.png"))
 imageFive = CMUImage(Image.open("poseFivefixed.png"))
 imageSix = CMUImage(Image.open("poseSixfix.png"))
-imageEnd = CMUImage(Image.open("holeinthewall.png"))
+imageStart = CMUImage(Image.open("holeinthewall.png"))
+imageTen = CMUImage(Image.open("holeinthewallpic1.png"))
+imageEleven = CMUImage(Image.open("holeinthewallpic2.png"))
+imageTwelve = CMUImage(Image.open("holeinthewallpic3.png"))
+imageThirteen = CMUImage(Image.open("holeinthewallpic4.png"))
 
 posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 
                     'keypoints': locationOneLocations}, 
@@ -284,28 +288,33 @@ def drawModeScreen(app):
     drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, 
                                                 blendColor2, start='top'))
         
-    drawLabel('Choose your difficulty!', app.width/2, app.height/2 - 120, 
-                    size=40, fill='black')
+    drawImage(imageTwelve, 30, 400, width=450, 
+                        height=300)
+    drawImage(imageThirteen, 550, 400, width=450, 
+                        height=300)
+    
+    drawLabel('Choose your difficulty!', app.width/2, app.height/2 - 240, 
+                    size=80, fill='black')
     buttonWidth, buttonHeight = 150, 50
     easyX = app.width/2 - buttonWidth/2
-    easyY = app.height/2 - 20 - buttonHeight
+    easyY = app.height/2 - 120 - buttonHeight
     drawRect(easyX, easyY, buttonWidth, buttonHeight, 
                 fill='lightBlue', border='white')
     drawLabel('Easy', app.width/2, easyY + buttonHeight/2, 
                 size=20, fill="black")
-    medY = app.height/2 - buttonHeight/2
+    medY = app.height/2 - buttonHeight/2 - 100
     drawRect(easyX, medY, buttonWidth, buttonHeight, 
                 fill='lightBlue', border='white')
     drawLabel('Medium', app.width/2, medY + buttonHeight/2, 
                 size=20, fill='black')
-    hardY = app.height/2 + 20
+    hardY = app.height/2 - 80
     drawRect(easyX, hardY, buttonWidth, buttonHeight, 
                 fill='lightBlue', border='white')
     drawLabel('Hard', app.width/2, hardY + buttonHeight/2, 
                 size=20, fill="black")
 
 def drawHomeScreen(app):
-    drawImage(imageEnd, 0, 0, width=app.width, 
+    drawImage(imageStart, 0, 0, width=app.width, 
                         height=app.height)
 
     drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 200, 
@@ -365,6 +374,7 @@ def drawInstructionScreen(app):
                 size=20, fill='black')
    
 def drawGameOverScreen(app):
+    
     # Get current and next colors
     baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
     baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
@@ -377,8 +387,12 @@ def drawGameOverScreen(app):
     # Draw gradient background
     drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, 
                                     blendColor2, start='top'))
-    
-    drawLabel('GAME OVER', app.width/2, 100, size=app.gameOverTextSize, 
+    drawImage(imageTen, 25, 100, width=350, 
+                        height=250)
+    drawImage(imageEleven, 650, 100, width=350, 
+                        height=250)
+
+    drawLabel('GAME OVER! :(', app.width/2, 100, size=app.gameOverTextSize, 
                 fill='red', bold=True)
     drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, 
                 fill='red', bold = True)
@@ -441,7 +455,7 @@ def redrawAll(app):
              #   drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, 
-                        size=20, fill='white')
+                        size=20, fill='black')
             drawLabel(app.timer, app.width - 50, 20, 
                         size = 30, fill = getScoreColor(app), bold=True)
             drawLabel(f'Score: {app.score}', app.width/2, 50,  
@@ -488,7 +502,7 @@ def onMousePress(app, mouseX, mouseY):
                 app.difficulty = 'Hard'
             app.screen = 'game'
             app.timer  = getTimer(app.difficulty)
-            #app.calibrating = True
+            app.calibrating = True
     elif app.screen == 'game':
         # restart button on game over
         if app.gameOver:
