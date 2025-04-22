@@ -496,7 +496,7 @@ def onMousePress(app, mouseX, mouseY):
                 app.difficulty = 'Hard'
             app.screen = 'game'
             app.timer  = getTimer(app.difficulty)
-            app.calibrating = True
+            #app.calibrating = True
     elif app.screen == 'game':
         # restart button on game over
         if app.gameOver:
