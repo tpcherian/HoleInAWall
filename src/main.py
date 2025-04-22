@@ -245,8 +245,6 @@ def onStep(app):
                 app.timer -= 1
                 if app.timer == 0:
                     app.gameOver = True
-            if not app.calibrating and not app.pausing:
-                app.justScored = False
 
 #redrawAll helpers
 
@@ -295,6 +293,34 @@ def drawHomeScreen(app):
     drawLabel('1 Player', app.width/2, app.height/2 - 30 + buttonHeight/2, size=20, fill='black')
     drawRect(x, app.height/2 + 30, buttonWidth, buttonHeight, fill='lightBlue', border='white')
     drawLabel('2 Player', app.width/2, app.height/2 + 30 + buttonHeight/2, size=20, fill='black')
+    instructionsY = app.height/2 + 100
+    drawRect(x, instructionsY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
+    drawLabel('Instructions', app.width/2, instructionsY + buttonHeight/2, size=20, fill='black')
+
+def drawInstructionScreen(app):
+    # Get current and next colors
+    baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
+    baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
+    # Blend the colors smoothly
+    t = app.fadeProgress / 100
+    blendColor1 = getBlendedColor(baseColor1, baseColor2, t)
+    blendColor2 = getBlendedColor(baseColor2, baseColor1, t)
+    # Draw gradient background
+    drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, blendColor2, start='top'))
+    drawLabel('How to Play', app.width/2, 80, size=44, fill='black', bold=True)
+    drawLabel('One Player Mode:', app.width/2, 150, size=24, fill='black')
+    drawLabel('Match the pose before the timer runs out!', app.width/2, 190, size=20, fill='black')
+    drawLabel('Each correct pose is 100 points.', app.width/2, 230, size=20, fill='black')
+    drawLabel('Two Player Mode:', app.width/2, 290, size=24, fill='black')
+    drawLabel('It is a race to the finish!', app.width/2, 330, size=20, fill='black')
+    drawLabel('Player 1 will go first and complete 5 poses.', app.width/2, 370, size=20, fill='black')
+    drawLabel('Then Player 2 will go.', app.width/2, 410, size=20, fill='black')
+    drawLabel('The player with the shortest time is the winner!', app.width/2, 450, size=20, fill='black')
+    buttonWidth, buttonHeight = 150, 40
+    buttonX = app.width/2 - buttonWidth/2
+    buttonY = app.height - 80
+    drawRect(buttonX, buttonY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
+    drawLabel('Back', app.width/2, buttonY + buttonHeight/2, size=20, fill='black')
    
 def drawGameOverScreen(app):
     # Get current and next colors
@@ -342,6 +368,8 @@ def redrawAll(app):
         return
     elif app.screen == 'modeSelect':
         drawModeScreen(app)
+    elif app.screen == 'instructions':
+        drawInstructionScreen(app)
     elif app.screen == 'game':
         if app.image:
             drawImage(app.image, 0, 0, width=app.width, height=app.height)
@@ -373,17 +401,20 @@ def onMousePress(app, mouseX, mouseY):
     buttonWidth, buttonHeight = 150, 50
     x = app.width/2 - buttonWidth/2
     if app.screen == 'home':
-        # 1P / 2P selection
+        buttonWidth, buttonHeight = 150, 50
+        x = app.width/2 - buttonWidth/2
         y1 = app.height/2 - 30
         y2 = app.height/2 + 30
-        if x <= mouseX <= x+buttonWidth:
-            if y1 <= mouseY <= y1+buttonHeight:
-                app.twoPlayer = False
-                app.screen    = 'modeSelect'
-            elif y2 <= mouseY <= y2+buttonHeight:
-                app.twoPlayer = True
-                app.screen    = 'game'
-                app.calibrating = True
+        y3 = app.height/2 + 100 
+        if x <= mouseX <= x + buttonWidth and y1 <= mouseY <= y1 + buttonHeight:
+            app.twoPlayer = False
+            app.screen = 'modeSelect'
+        elif x <= mouseX <= x + buttonWidth and y2 <= mouseY <= y2 + buttonHeight:
+            app.twoPlayer = True
+            app.screen = 'game'
+            app.calibrating = True
+        elif x <= mouseX <= x + buttonWidth and y3 <= mouseY <= y3 + buttonHeight:
+            app.screen = 'instructions'
     elif app.screen == 'modeSelect':
         buttonWidth, buttonHeight = 150, 50
         x = app.width/2 - buttonWidth/2
@@ -414,5 +445,10 @@ def onMousePress(app, mouseX, mouseY):
                 app.pausing     = False
                 app.pauseCounter= 0
                 app.capturedPhotos = []
+    elif app.screen == 'instructions':
+        buttonX = app.width/2 - 75
+        buttonY = app.height - 80
+        if buttonX <= mouseX <= buttonX + 150 and buttonY <= mouseY <= buttonY + 40:
+            app.screen = 'home'
 runApp(width=1024, height=768) #used chatgpt to help resize canvas
 
