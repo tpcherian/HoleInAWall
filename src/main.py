@@ -57,7 +57,7 @@ if not cap.isOpened():
     print("Error: Could not open the webcam.")
     exit()
 
-# ai is used for threading. lines 51 - 90 are exactly from, or closely from chatgpt
+# lines 51 - 90 are exactly from, or closely from chatgpt
 def cameraThread():
     # Continuously capture frames, detect pose, and update shared data.
     while True:
@@ -197,7 +197,8 @@ def getBlendedColor(colorA, colorB, t):
 
 def hasRequiredKeypoints():
     bodyParts = ['left_ear', 'right_ear', 'left_knee', 'right_knee', 
-                    'left_wrist', 'right_wrist', 'left_shoulder', 'right_shoulder']
+                    'left_wrist', 'right_wrist', 'left_shoulder',
+                    'right_shoulder']
     if not poseData.keypoints:
         return False
     for part in bodyParts:
@@ -283,14 +284,20 @@ def drawModeScreen(app):
     buttonWidth, buttonHeight = 150, 50
     easyX = app.width/2 - buttonWidth/2
     easyY = app.height/2 - 20 - buttonHeight
-    drawRect(easyX, easyY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
-    drawLabel('Easy', app.width/2, easyY + buttonHeight/2, size=20, fill="black")
+    drawRect(easyX, easyY, buttonWidth, buttonHeight, 
+                fill='lightBlue', border='white')
+    drawLabel('Easy', app.width/2, easyY + buttonHeight/2, 
+                size=20, fill="black")
     medY = app.height/2 - buttonHeight/2
-    drawRect(easyX, medY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
-    drawLabel('Medium', app.width/2, medY + buttonHeight/2, size=20, fill='black')
+    drawRect(easyX, medY, buttonWidth, buttonHeight, 
+                fill='lightBlue', border='white')
+    drawLabel('Medium', app.width/2, medY + buttonHeight/2, 
+                size=20, fill='black')
     hardY = app.height/2 + 20
-    drawRect(easyX, hardY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
-    drawLabel('Hard', app.width/2, hardY + buttonHeight/2, size=20, fill="black")
+    drawRect(easyX, hardY, buttonWidth, buttonHeight, 
+                fill='lightBlue', border='white')
+    drawLabel('Hard', app.width/2, hardY + buttonHeight/2, 
+                size=20, fill="black")
 
 def drawHomeScreen(app):
     # Get current and next colors
@@ -426,8 +433,8 @@ def redrawAll(app):
                         fill='white', bold=True)
             drawLabel('Match the pose to begin!', app.width/2, 130, 
                         size=24, fill='lightGray')
-            drawImage(app.calibrationPose['image'], app.width/2 - 200, app.height/2 - 250, 
-                        width=500, height=700)
+            drawImage(app.calibrationPose['image'], app.width/2 - 200, 
+                        app.height/2 - 250, width=500, height=700)
             return
         #next 5 lines crafted using chatgpt for debugging
         #if poseData.keypoints and poseData.dimensions:
@@ -458,14 +465,17 @@ def onMousePress(app, mouseX, mouseY):
         y1 = app.height/2 - 30
         y2 = app.height/2 + 30
         y3 = app.height/2 + 100 
-        if x <= mouseX <= x + buttonWidth and y1 <= mouseY <= y1 + buttonHeight:
+        if (x <= mouseX <= x + buttonWidth and y1 <= mouseY <= 
+                y1 + buttonHeight):
             app.twoPlayer = False
             app.screen = 'modeSelect'
-        elif x <= mouseX <= x + buttonWidth and y2 <= mouseY <= y2 + buttonHeight:
+        elif (x <= mouseX <= x + buttonWidth and y2 <= mouseY <= 
+                y2 + buttonHeight):
             app.twoPlayer = True
             app.screen = 'game'
             app.calibrating = True
-        elif x <= mouseX <= x + buttonWidth and y3 <= mouseY <= y3 + buttonHeight:
+        elif (x <= mouseX <= x + buttonWidth and y3 <= mouseY <= 
+            y3 + buttonHeight):
             app.screen = 'instructions'
     elif app.screen == 'modeSelect':
         buttonWidth, buttonHeight = 150, 50
@@ -500,7 +510,8 @@ def onMousePress(app, mouseX, mouseY):
     elif app.screen == 'instructions':
         buttonX = app.width/2 - 75
         buttonY = app.height - 80
-        if buttonX <= mouseX <= buttonX + 150 and buttonY <= mouseY <= buttonY + 40:
+        if (buttonX <= mouseX <= buttonX + 150 and buttonY <= 
+                mouseY <= buttonY + 40):
             app.screen = 'home'
 runApp(width=1024, height=768) #used chatgpt to help resize canvas
 
