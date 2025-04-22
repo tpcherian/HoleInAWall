@@ -5,7 +5,7 @@ import threading
 from PIL import Image
 from types import SimpleNamespace
 import random
-import colorsys
+
 
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220),
