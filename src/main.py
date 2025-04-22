@@ -307,19 +307,7 @@ def drawModeScreen(app):
 def drawHomeScreen(app):
     drawImage(imageEnd, 0, 0, width=app.width, 
                         height=app.height)
-    
-    # Get current and next colors
-    baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
-    baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
 
-    # Blend the colors smoothly
-    t = app.fadeProgress / 100
-    blendColor1 = getBlendedColor(baseColor1, baseColor2, t)
-    blendColor2 = getBlendedColor(baseColor2, baseColor1, t)
-
-    # Draw gradient background
-    #drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, 
-                                                #blendColor2, start='top'))
     drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 200, 
                 size=50, fill='black', bold=True)
     drawLabel('Select Game Mode', app.width/2, app.height/2 - 100, 
@@ -357,7 +345,7 @@ def drawInstructionScreen(app):
                 size=24, fill='black')
     drawLabel('Match the pose before the timer runs out!', app.width/2, 190, 
                 size=20, fill='black')
-    drawLabel('Each correct pose is 100 points.', app.width/2, 230, 
+    drawLabel('Each correct pose is 100 points, try to beat your last score!', app.width/2, 230, 
                 size=20, fill='black')
     drawLabel('Two Player Mode:', app.width/2, 290, 
                 size=24, fill='black')
