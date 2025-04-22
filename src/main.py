@@ -118,27 +118,23 @@ def getTimer(difficulty):
 def drawPicture(app):
     if not app.pausing:
         drawImage(app.currentPose['image'], app.width/2 - 200, app.height/2 - 250, width=500, height=700)
-
-def checkForCompletion(app): #chatgpt helped with scaling
+def checkForCompletion(app, poseDict=None):
     if not poseData.keypoints or not poseData.dimensions:
         return False
-
-    camWidth, camHeight = poseData.dimensions #ai
-    scaleX = app.width / camWidth #ai
-    scaleY = app.height / camHeight #ai
-
-    for bodyPart in app.currentPose['keypoints']:
+    camWidth, camHeight = poseData.dimensions
+    scaleX = app.width / camWidth
+    scaleY = app.height / camHeight
+    if poseDict is None:
+        poseDict = app.currentPose
+    for bodyPart in poseDict['keypoints']:
         if bodyPart not in poseData.keypoints:
             return False  
-
-        targetX, targetY = app.currentPose['keypoints'][bodyPart] #ai
-        rawX, rawY = poseData.keypoints[bodyPart] #ai
-        playerX = rawX * scaleX #ai
-        playerY = rawY * scaleY #ai
-
+        targetX, targetY = poseDict['keypoints'][bodyPart]
+        rawX, rawY = poseData.keypoints[bodyPart]
+        playerX = rawX * scaleX
+        playerY = rawY * scaleY
         dist = distance(targetX, playerX, targetY, playerY)
-        #print(f'{bodyPart}: dist = {int(dist)}') #this is used for debugging
-        if dist > 50:  
+        if dist > 50:
             return False
     return True
 
@@ -147,6 +143,7 @@ def checkForCompletion(app): #chatgpt helped with scaling
 def onAppStart(app):
     app.timerDelay = 50   # roughly 20 FPS - from chatgpt
     app.image = None
+    app.twoPlayer = False
     app.gameOver = False
     app.difficulty = 'easy'
     app.timer = getTimer(app.difficulty)
@@ -208,7 +205,7 @@ def onStep(app):
             app.image = getCMUImage(poseData.frame)
         # calibration
         if app.calibrating:
-            if checkForCompletion(app):
+            if checkForCompletion(app, app.calibrationPose):
                 app.calibrationCounter += 1
                 if app.calibrationCounter >= 20:    
                     app.calibrating = False
@@ -225,17 +222,16 @@ def onStep(app):
                 app.pausing = False
                 app.currentPose = random.choice(posesLibrary)
         # game logic
-        if not app.gameOver:
+        if not app.gameOver and not app.calibrating:
             app.stepCount += 1
+
             if checkForCompletion(app):
                 if not app.justScored:
                     if poseData.frame is not None and len(app.capturedPhotos) < 12:
                         ret, originalFrameForCapture = cap.read()
                         if ret:
-                            originalFrameBGR = originalFrameForCapture
-                            colorConversionCode = cv2.COLOR_BGR2RGB
-                            rgbFrameForCapture = cv2.cvtColor(originalFrameBGR, colorConversionCode)
-                            imageFromArray = Image.fromarray(rgbFrameForCapture)
+                            rgbFrame = cv2.cvtColor(originalFrameForCapture, cv2.COLOR_BGR2RGB)
+                            imageFromArray = Image.fromarray(rgbFrame)
                             capturedImage = CMUImage(imageFromArray)
                             app.capturedPhotos.append(capturedImage)
                     app.score += 100
@@ -245,14 +241,16 @@ def onStep(app):
                     app.pauseCounter = 40
             else:
                 app.justScored = False
-            # Decrease timer every second
             if app.stepCount % 20 == 0:
                 app.timer -= 1
                 if app.timer == 0:
                     app.gameOver = True
+            if not app.calibrating and not app.pausing:
+                app.justScored = False
 
 #redrawAll helpers
-def drawHomeScreen(app):
+
+def drawModeScreen(app):
     # Get current and next colors
     baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
     baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
@@ -278,7 +276,7 @@ def drawHomeScreen(app):
     drawRect(easyX, hardY, buttonWidth, buttonHeight, fill='lightBlue', border='white')
     drawLabel('Hard', app.width/2, hardY + buttonHeight/2, size=20, fill="black")
 
-def drawModeScreen(app):
+def drawHomeScreen(app):
     # Get current and next colors
     baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
     baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
@@ -354,7 +352,7 @@ def redrawAll(app):
             drawLabel('Match the pose to begin!', app.width/2, 130, size=24, fill='lightGray')
             drawImage(app.calibrationPose['image'], app.width/2 - 200, app.height/2 - 250, width=500, height=700)
             return
-        #next 4 lines crafted using chatgpt
+        #next 5 lines crafted using chatgpt for debugging
         #if poseData.keypoints and poseData.dimensions:
          #   origWidth, origHeight = poseData.dimensions
           #  scaleX = app.width / origWidth
@@ -372,59 +370,49 @@ def redrawAll(app):
             drawPicture(app)
 
 def onMousePress(app, mouseX, mouseY):
+    buttonWidth, buttonHeight = 150, 50
+    x = app.width/2 - buttonWidth/2
     if app.screen == 'home':
-        buttonWidth, buttonHeight = 150, 50
-        easyX = app.width/2 - buttonWidth/2
-        easyY = app.height/2 - 20 - buttonHeight
-        medY = app.height/2 - buttonHeight/2
-        hardY = app.height/2 + 20
-        if easyX <= mouseX <= easyX + buttonWidth:
-            if easyY <= mouseY <= easyY + buttonHeight:
-                app.difficulty = 'Easy'
-                app.screen = 'modeSelect'
-            elif medY <= mouseY <= medY + buttonHeight:
-                app.difficulty = 'Medium'
-                app.screen = 'modeSelect'
-            elif hardY <= mouseY <= hardY + buttonHeight:
-                app.difficulty = 'Hard'
-                app.screen = 'modeSelect'
+        # 1P / 2P selection
+        y1 = app.height/2 - 30
+        y2 = app.height/2 + 30
+        if x <= mouseX <= x+buttonWidth:
+            if y1 <= mouseY <= y1+buttonHeight:
+                app.twoPlayer = False
+                app.screen    = 'modeSelect'
+            elif y2 <= mouseY <= y2+buttonHeight:
+                app.twoPlayer = True
+                app.screen    = 'game'
+                app.calibrating = True
     elif app.screen == 'modeSelect':
         buttonWidth, buttonHeight = 150, 50
         x = app.width/2 - buttonWidth/2
-        oneY = app.height/2 - 30
-        twoY = app.height/2 + 30
+        easyY = app.height/2 - 20 - buttonHeight
+        medY  = app.height/2 - buttonHeight/2
+        hardY = app.height/2 + 20
         if x <= mouseX <= x + buttonWidth:
-            if oneY <= mouseY <= oneY + buttonHeight:
-                app.calibrating = True
-                app.screen = 'game'
-                app.calibrationCounter = 0
-                app.currentPose = app.calibrationPose
-                app.image = None
-            elif twoY <= mouseY <= twoY + buttonHeight:
-                app.screen = 'game'
-                app.calibrating = True
-                app.calibrationCounter = 0
-                app.image = None
-                app.currentPose = app.calibrationPose
-                # future: set 2-player mode
+            if easyY <= mouseY <= easyY + buttonHeight:
+                app.difficulty = 'Easy'
+            elif medY <= mouseY <= medY + buttonHeight:
+                app.difficulty = 'Medium'
+            elif hardY <= mouseY <= hardY + buttonHeight:
+                app.difficulty = 'Hard'
+            app.screen = 'game'
+            app.timer  = getTimer(app.difficulty)
+            app.calibrating = True
     elif app.screen == 'game':
-        #print(mouseX, mouseY) used for debugging
+        # restart button on game over
         if app.gameOver:
-            buttonWidth, buttonHeight = 100, 40
-            buttonX = app.width/2 - buttonWidth/2
-            buttonY = app.height/4 + 60
-            if (buttonX <= mouseX <= buttonX + buttonWidth and 
-                buttonY <= mouseY <= buttonY + buttonHeight):
-                app.gameOver = False
-                app.screen = 'home'
+            bx, by, bw, bh = app.width/2-50, app.height/4+60, 100, 40
+            if bx <= mouseX <= bx+bw and by <= mouseY <= by+bh:
+                app.screen    = 'home'
                 app.stepCount = 0
-                app.score = 0
-                app.timer = getTimer(app.difficulty)
+                app.score     = 0
+                app.timer     = getTimer(app.difficulty)
                 app.currentPose = random.choice(posesLibrary)
-                app.justScored = False
-                app.pausing = False
-                app.pauseCounter = 0
+                app.justScored  = False
+                app.pausing     = False
+                app.pauseCounter= 0
                 app.capturedPhotos = []
-
 runApp(width=1024, height=768) #used chatgpt to help resize canvas
 
