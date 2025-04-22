@@ -73,7 +73,7 @@ def cameraThread():
 
 
         # Get the original frame dimensions.
-        height, width, _ = flippedFrame.shape
+        height, width, other = flippedFrame.shape
         poseData.dimensions = (width, height)
 
         # Convert the frame from BGR to RGB.
