@@ -488,10 +488,10 @@ def onMousePress(app, mouseX, mouseY):
         if app.gameOver:
             bx, by, bw, bh = app.width/2-50, app.height/4+60, 100, 40
             if bx <= mouseX <= bx+bw and by <= mouseY <= by+bh:
-                app.screen    = 'home'
+                app.screen = 'home'
                 app.stepCount = 0
-                app.score     = 0
-                app.timer     = getTimer(app.difficulty)
+                app.score = 0
+                app.timer = getTimer(app.difficulty)
                 app.currentPose = random.choice(posesLibrary)
                 app.justScored  = False
                 app.pausing     = False
