@@ -6,7 +6,6 @@ from PIL import Image
 from types import SimpleNamespace
 import random
 
-
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220),
                          'right_shoulder': (525,271), 'left_shoulder': 
@@ -517,5 +516,8 @@ def onMousePress(app, mouseX, mouseY):
         if (buttonX <= mouseX <= buttonX + 150 and buttonY <= 
                 mouseY <= buttonY + 40):
             app.screen = 'home'
-runApp(width=1024, height=768) #used chatgpt to help resize canvas
+def main():
+    runApp(width=1024, height=768) #used chatgpt to help resize canvas
+
+main()
 
