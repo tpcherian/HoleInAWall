@@ -434,9 +434,9 @@ def redrawAll(app):
                         size=20, fill="red")
         if app.calibrating:
             drawLabel("Calibrating...", app.width/2, 100, size=40, 
-                        fill='white', bold=True)
-            drawLabel('Match the pose to begin!', app.width/2, 130, 
-                        size=24, fill='lightGray')
+                        fill='black', bold=True)
+            drawLabel('Match the pose to begin!', app.width/2, 150, 
+                        size=30, fill='black')
             drawImage(app.calibrationPose['image'], app.width/2 - 200, 
                         app.height/2 - 250, width=500, height=700)
             return
@@ -496,7 +496,7 @@ def onMousePress(app, mouseX, mouseY):
                 app.difficulty = 'Hard'
             app.screen = 'game'
             app.timer  = getTimer(app.difficulty)
-            #app.calibrating = True
+            app.calibrating = True
     elif app.screen == 'game':
         # restart button on game over
         if app.gameOver:
