@@ -437,9 +437,9 @@ def drawGameOverScreen(app):
                     fill='red', bold=True)
         drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, 
                     fill='red', bold = True)
-        galleryX = 50
+        galleryX = 75
         galleryY = app.height/2 
-        photoSize = 275
+        photoSize = 290
         photosPerRow = 3
         i = 0
         while i < len(app.capturedPhotos):
@@ -455,20 +455,11 @@ def drawGameOverScreen(app):
                     fill='lightBlue', border='black')
         drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, 
                     size=20, fill='black')
-        #if app.twoPlayer:
-        #   if app.player1Time < app.player2Time:
-        #      winner = "Player 1 Wins!"
-        # elif app.player2Time < app.player1Time:
-            #    winner = "Player 2 Wins!"
-            #else:
-            #   winner = "It's a tie!"
-        # drawLabel(winner, app.width/2, 300, size=32, fill='blue', bold=True)
 
 def drawTwoPlayerGameOverScreen(app):
 # Get current and next colors
     baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
     baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
-
     # Blend the colors smoothly
     t = app.fadeProgress / 100
     blendColor1 = getBlendedColor(baseColor1, baseColor2, t)
@@ -532,14 +523,6 @@ def redrawAll(app):
                 drawLabel(f'Player 1 Score: {roundToThousand(app.player1TimeAfterPose)}', app.width/4, 80, size=24, fill='white')
             else:
                 drawLabel(f'Player 2 Score: {roundToThousand(app.player2TimeAfterPose)}', app.width/4, 80, size=24, fill='white')
-            
-        #next 5 lines crafted using chatgpt for debugging
-        #if poseData.keypoints and poseData.dimensions:
-         #   origWidth, origHeight = poseData.dimensions
-          #  scaleX = app.width / origWidth
-           # scaleY = app.height / origHeight
-            #for (x, y) in poseData.keypoints.values():
-             #   drawCircle(x * scaleX, y * scaleY, 5, fill='cyan')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, 
                         size=20, fill='black')
@@ -583,7 +566,6 @@ def onMousePress(app, mouseX, mouseY):
         easyY = app.height/2 - 120 - buttonHeight
         medY  = app.height/2 - buttonHeight/2 - 100
         hardY = app.height/2 - 80
-        #new issue here
         if x <= mouseX <= x + buttonWidth:
             if easyY <= mouseY <= easyY + buttonHeight:
                 app.difficulty = 'Easy'
