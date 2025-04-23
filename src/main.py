@@ -41,7 +41,7 @@ imageTen = CMUImage(Image.open("holeinthewallpic1.png"))
 imageEleven = CMUImage(Image.open("holeinthewallpic2.png"))
 imageTwelve = CMUImage(Image.open("holeinthewallpic3.png"))
 imageThirteen = CMUImage(Image.open("holeinthewallpic4.png"))
-imageConfetti = CMUImage(Image.open("newer1Confetti.png"))
+imageConfetti = CMUImage(Image.open("Confettiafter.png"))
 
 posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 
                     'keypoints': locationOneLocations}, 
@@ -314,6 +314,8 @@ def onStep(app):
                                 app.player1TimeAfterPose = app.player1Time / app.poseCount
                         else:
                             app.player2Time += 1
+                            if checkForCompletion(app):
+                                app.player2TimeAfterPose = app.player2Time / app.poseCount
                 else:
                     app.timer -= 1
                     if app.timer == 0:
@@ -494,6 +496,10 @@ def drawTwoPlayerGameOverScreen(app):
     else:
         winner = "It's a tie!"
     drawLabel(winner, app.width/2, 200, size=32, fill='white', bold=True)
+    drawLabel(f'Player 1 Avg Time: {roundToThousand(app.player1TimeAfterPose)} sec',
+            app.width/2, 500, size=28, fill='white', bold=True)
+    drawLabel(f'Player 2 Avg Time: {roundToThousand(app.player2TimeAfterPose)} sec',
+            app.width/2, 550, size=28, fill='white', bold=True)
     buttonWidth, buttonHeight = 100, 40
     buttonX = app.width/2 - buttonWidth/2
     buttonY = app.height/4 + 60
@@ -501,7 +507,6 @@ def drawTwoPlayerGameOverScreen(app):
                     fill='lightBlue', border='black')
     drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, 
                     size=20, fill='black')
-
 
 def getScoreColor(app):
     if app.justScored:
