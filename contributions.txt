@@ -10,12 +10,19 @@ Luke:
  -created photo gallery 
  -started a callibration screen
 
-Srikar:
--cleaned up code / helpers
--Helped implement initial camera tracking
--matched sillouettes to camera tracking
-   -tracked locations of sillouettes' body parts
 
+Srikar:
+-major development of ui
+  -on title page, created background image, and positioned title, and buttons
+  -on instructions page created changing gradient color background
+  -for 1 player mode created changing gradient color background, and positioned title and buttons and more images
+  -for game over page created changing game over size, positioned images and words to not interfere with photo booth
+  -for while playing the game positioned the timer and made it red when less than 3 seconds is left, and green when successful pose
+  -for while playing the game made confetti appear when a successful pose occurs, using Photopea editor to make clear background(with Thomas)
+-cleaned up code / wrote helper functions
+-helped implement initial camera tracking to body
+-matched image silhouettes to camera tracking
+   -tracked locations of silhouettes' body parts to create dictionary of coordinates
 
 
 Thomas:
