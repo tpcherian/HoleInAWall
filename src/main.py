@@ -164,6 +164,7 @@ def onAppStart(app):
     app.gameOver = False
     app.difficulty = 'easy'
     app.timer = getTimer(app.difficulty)
+    app.timerVisible = True
     app.stepCount = 0
     app.score = 0
     app.screen = 'home'
@@ -220,6 +221,7 @@ def hasRequiredKeypoints():
             return False
     return True
 
+#This comment will be gone if I need to command Z my way back
 def onStep(app):
     app.fadeProgress += 1
     if app.fadeProgress >= 100:
@@ -250,6 +252,9 @@ def onStep(app):
             if app.pauseCounter <= 0:
                 app.pausing = False
                 app.currentPose = random.choice(posesLibrary)
+                #just added this
+                app.timer = getTimer(app.difficulty)
+                app.timerVisible = True
         # game logic
         if not app.gameOver and not app.calibrating:
             app.stepCount += 1
@@ -280,7 +285,9 @@ def onStep(app):
                         else:
                             # Game over after player 2 finishes
                             app.gameOver = True
+                    #This is what stops it from going down even after finished. Just need to find a way to make timer invisible while this happens and then visable when called reset again
                     app.timer = getTimer(app.difficulty)
+                    app.timerVisible = False
                     app.justScored = True
                     app.pausing = True
                     app.pauseCounter = 40
@@ -494,8 +501,9 @@ def redrawAll(app):
             drawLabel('Hole in the Wall!', app.width/2, 20, 
                         size=20, fill='black')
             if not app.twoPlayer:
-                drawLabel(app.timer, app.width - 50, 20, 
-                            size = 30, fill = getScoreColor(app), bold=True)
+                if app.timerVisible == True:
+                    drawLabel(app.timer, app.width - 50, 20, 
+                                size = 30, fill = getScoreColor(app), bold=True)
                 drawLabel(f'Score: {app.score}', app.width/2, 50,  
                             size=30, fill=getScoreColor(app), bold = True)
             drawPicture(app)
