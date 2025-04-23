@@ -190,6 +190,8 @@ def onAppStart(app):
     app.player2Time = 0
     app.poseCount = 0
     app.maxPosesPerPlayer = 5
+    app.player1TimeAfterPose = 0
+    app.player2TimeAfterPose = 0
 
 def getBlendedColor(colorA, colorB, t):
     rgbColors =  {
