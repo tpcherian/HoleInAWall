@@ -223,10 +223,10 @@ def onAppStart(app):
     app.player1TimeAfterPose = 0
     app.player2TimeAfterPose = 0
     app.confettiShowing = False
-    pygame.mixer.init()
-    pygame.mixer.music.load('410574__manuelgraf__game-background-music-loop-short.wav')
-    pygame.mixer.music.play(-1)
-    app.successSound = pygame.mixer.Sound('succSound.mp3')
+    pygame.mixer.init() #*
+    pygame.mixer.music.load('410574__manuelgraf__game-background-music-loop-short.wav') #*
+    pygame.mixer.music.play(-1) #*
+    app.successSound = pygame.mixer.Sound('succSound.mp3') #*
 
 
 def onStep(app):
@@ -269,7 +269,7 @@ def onStep(app):
             if checkForCompletion(app):
                 if not app.justScored:
                     if (poseData.frame is not None and 
-                            len(app.capturedPhotos) < 12):
+                            len(app.capturedPhotos) < 3):
                         ret, originalFrameForCapture = cap.read()
                         if ret:
                             rgbFrame = cv2.cvtColor(originalFrameForCapture, 
@@ -324,21 +324,17 @@ def drawModeScreen(app):
     # Get current and next colors
     baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
     baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
-
     # Blend the colors smoothly
     t = app.fadeProgress / 100
     blendColor1 = getBlendedColor(baseColor1, baseColor2, t)
     blendColor2 = getBlendedColor(baseColor2, baseColor1, t)
-
     # Draw gradient background
     drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, 
                                                 blendColor2, start='top'))
-        
     drawImage(imageTwelve, 30, 400, width=450, 
                         height=300)
     drawImage(imageThirteen, 550, 400, width=450, 
                         height=300)
-    
     drawLabel('Choose your difficulty!', app.width/2, app.height/2 - 240, 
                     size=80, fill='black')
     buttonWidth, buttonHeight = 150, 50
@@ -426,12 +422,10 @@ def drawGameOverScreen(app):
         # Get current and next colors
         baseColor1 = app.colorList[app.colorIndex % len(app.colorList)]
         baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)]
-
         # Blend the colors smoothly
         t = app.fadeProgress / 100
         blendColor1 = getBlendedColor(baseColor1, baseColor2, t)
         blendColor2 = getBlendedColor(baseColor2, baseColor1, t)
-
         # Draw gradient background
         drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, 
                                         blendColor2, start='top'))
@@ -439,15 +433,14 @@ def drawGameOverScreen(app):
                             height=250)
         drawImage(imageEleven, 650, 100, width=350, 
                             height=250)
-
         drawLabel('GAME OVER! :(', app.width/2, 100, size=app.gameOverTextSize, 
                     fill='red', bold=True)
         drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, 
                     fill='red', bold = True)
         galleryX = 50
         galleryY = app.height/2 
-        photoSize = 150
-        photosPerRow = 6
+        photoSize = 275
+        photosPerRow = 3
         i = 0
         while i < len(app.capturedPhotos):
             photo = app.capturedPhotos[i]
