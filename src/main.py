@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import random
 import time
 import math
+import pygame
 
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220),
@@ -200,6 +201,9 @@ def onAppStart(app):
     app.player1TimeAfterPose = 0
     app.player2TimeAfterPose = 0
     app.confettiShowing = False
+    pygame.mixer.init()
+    pygame.mixer.music.load('410574__manuelgraf__game-background-music-loop-short.wav')
+    pygame.mixer.music.play(-1)
 
 def getBlendedColor(colorA, colorB, t):
     rgbColors =  {
