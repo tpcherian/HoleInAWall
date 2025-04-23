@@ -226,6 +226,7 @@ def onAppStart(app):
     pygame.mixer.init()
     pygame.mixer.music.load('410574__manuelgraf__game-background-music-loop-short.wav')
     pygame.mixer.music.play(-1)
+    app.successSound = pygame.mixer.Sound('succSound.mp3')
 
 
 def onStep(app):
@@ -277,6 +278,7 @@ def onStep(app):
                             capturedImage = CMUImage(imageFromArray)
                             app.capturedPhotos.append(capturedImage)
                     app.score += 100
+                    app.successSound.play()
                     app.poseCount += 1
                     if app.twoPlayer and app.poseCount == app.maxPosesPerPlayer:
                         if app.currentPlayer == 1:
