@@ -5,7 +5,7 @@ import threading
 from PIL import Image
 from types import SimpleNamespace
 import random
-import colorsys
+import time
 
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220),
@@ -73,10 +73,7 @@ def cameraThread():
         ret, frame = cap.read()
         if not ret:
             continue
-
         flippedFrame = cv2.flip(frame, 1)
-
-
         # Get the original frame dimensions.
         height, width, other = flippedFrame.shape
         poseData.dimensions = (width, height)
@@ -164,7 +161,6 @@ def checkForCompletion(app, poseDict=None):
 def onAppStart(app):
     app.timerDelay = 50   # roughly 20 FPS - from chatgpt
     app.image = None
-    app.twoPlayer = False
     app.gameOver = False
     app.difficulty = 'easy'
     app.timer = getTimer(app.difficulty)
@@ -179,11 +175,20 @@ def onAppStart(app):
     app.calibrationCounter = 0
     app.calibrationPose = posesLibrary[0]
     app.capturedPhotos = []
+    #background color
     app.colorList = ['red', 'orange', 'yellow', 'green', 
                         'cyan', 'blue', 'purple', 'pink']
     app.colorIndex = 0
     app.fadeProgress = 0
     app.gameOverTextSize = 0
+    app.twoPlayer = False
+    #two player mode
+    app.twoPlayer = False
+    app.currentPlayer = 1
+    app.player1Time = 0
+    app.player2Time = 0
+    app.poseCount = 0
+    app.maxPosesPerPlayer = 5
 
 def getBlendedColor(colorA, colorB, t):
     rgbColors =  {
@@ -261,6 +266,20 @@ def onStep(app):
                             capturedImage = CMUImage(imageFromArray)
                             app.capturedPhotos.append(capturedImage)
                     app.score += 100
+                    app.poseCount += 1
+                    if app.twoPlayer and app.poseCount == app.maxPosesPerPlayer:
+                        if app.currentPlayer == 1:
+                            # Switch to player 2
+                            app.currentPlayer = 2
+                            app.calibrating = True
+                            app.calibrationCounter = 0
+                            app.poseCount = 0
+                            app.timer = getTimer(app.difficulty)
+                            app.stepCount = 0
+                            app.currentPose = random.choice(posesLibrary)
+                        else:
+                            # Game over after player 2 finishes
+                            app.gameOver = True
                     app.timer = getTimer(app.difficulty)
                     app.justScored = True
                     app.pausing = True
@@ -268,10 +287,16 @@ def onStep(app):
             else:
                 app.justScored = False
             if app.stepCount % 20 == 0:
-                app.timer -= 1
-                if app.timer == 0:
-                    app.gameOver = True
-
+                if app.twoPlayer:
+                    if not app.calibrating and not app.gameOver:
+                        if app.currentPlayer == 1:
+                            app.player1Time += 1
+                        else:
+                            app.player2Time += 1
+                else:
+                    app.timer -= 1
+                    if app.timer == 0:
+                        app.gameOver = True
 #redrawAll helpers
 
 def drawModeScreen(app):
@@ -414,6 +439,15 @@ def drawGameOverScreen(app):
                 fill='lightBlue', border='black')
     drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, 
                 size=20, fill='black')
+    if app.twoPlayer:
+        if app.player1Time < app.player2Time:
+            winner = "Player 1 Wins!"
+        elif app.player2Time < app.player1Time:
+            winner = "Player 2 Wins!"
+        else:
+            winner = "It's a tie!"
+        drawLabel(winner, app.width/2, 300, size=32, fill='blue', bold=True)
+
 
 def getScoreColor(app):
     if app.justScored:
@@ -446,6 +480,9 @@ def redrawAll(app):
             drawImage(app.calibrationPose['image'], app.width/2 - 200, 
                         app.height/2 - 250, width=500, height=700)
             return
+        if app.twoPlayer:
+            drawLabel(f'Player {app.currentPlayer} Turn', app.width/2, 80, size=24, fill='white')
+            
         #next 5 lines crafted using chatgpt for debugging
         #if poseData.keypoints and poseData.dimensions:
          #   origWidth, origHeight = poseData.dimensions
@@ -456,10 +493,11 @@ def redrawAll(app):
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, 
                         size=20, fill='black')
-            drawLabel(app.timer, app.width - 50, 20, 
-                        size = 30, fill = getScoreColor(app), bold=True)
-            drawLabel(f'Score: {app.score}', app.width/2, 50,  
-                        size=30, fill=getScoreColor(app), bold = True)
+            if not app.twoPlayer:
+                drawLabel(app.timer, app.width - 50, 20, 
+                            size = 30, fill = getScoreColor(app), bold=True)
+                drawLabel(f'Score: {app.score}', app.width/2, 50,  
+                            size=30, fill=getScoreColor(app), bold = True)
             drawPicture(app)
         if app.gameOver:
             drawGameOverScreen(app)
@@ -518,6 +556,10 @@ def onMousePress(app, mouseX, mouseY):
                 app.pausing     = False
                 app.pauseCounter= 0
                 app.capturedPhotos = []
+                app.currentPlayer = 1
+                app.player1Time = 0
+                app.player2Time = 0
+                app.poseCount = 0
     elif app.screen == 'instructions':
         buttonX = app.width/2 - 75
         buttonY = app.height - 80
