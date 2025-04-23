@@ -130,7 +130,7 @@ def getTimer(difficulty):
     elif difficulty == 'Hard':
         return 5
     else:
-        return 10
+         return 10
     
 def drawPicture(app):
     if not app.pausing:
@@ -513,6 +513,7 @@ def redrawAll(app):
             drawPicture(app)
 
 def onMousePress(app, mouseX, mouseY):
+    
     buttonWidth, buttonHeight = 150, 50
     x = app.width/2 - buttonWidth/2
     if app.screen == 'home':
@@ -536,9 +537,10 @@ def onMousePress(app, mouseX, mouseY):
     elif app.screen == 'modeSelect':
         buttonWidth, buttonHeight = 150, 50
         x = app.width/2 - buttonWidth/2
-        easyY = app.height/2 - 20 - buttonHeight
-        medY  = app.height/2 - buttonHeight/2
-        hardY = app.height/2 + 20
+        easyY = app.height/2 - 120 - buttonHeight
+        medY  = app.height/2 - buttonHeight/2 - 100
+        hardY = app.height/2 - 80
+        #new issue here
         if x <= mouseX <= x + buttonWidth:
             if easyY <= mouseY <= easyY + buttonHeight:
                 app.difficulty = 'Easy'
@@ -574,5 +576,6 @@ def onMousePress(app, mouseX, mouseY):
         if (buttonX <= mouseX <= buttonX + 150 and buttonY <= 
                 mouseY <= buttonY + 40):
             app.screen = 'home'
+    print(app.difficulty)
 runApp(width=1024, height=768) #used chatgpt to help resize canvas
 
