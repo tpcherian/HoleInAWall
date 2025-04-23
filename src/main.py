@@ -41,7 +41,7 @@ imageTen = CMUImage(Image.open("holeinthewallpic1.png"))
 imageEleven = CMUImage(Image.open("holeinthewallpic2.png"))
 imageTwelve = CMUImage(Image.open("holeinthewallpic3.png"))
 imageThirteen = CMUImage(Image.open("holeinthewallpic4.png"))
-imageConfetti = CMUImage(Image.open("Confettiafter.png"))
+imageConfetti = CMUImage(Image.open("newer1Confetti.png"))
 
 posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 
                     'keypoints': locationOneLocations}, 
