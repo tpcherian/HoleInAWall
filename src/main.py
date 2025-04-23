@@ -41,6 +41,7 @@ imageTen = CMUImage(Image.open("holeinthewallpic1.png"))
 imageEleven = CMUImage(Image.open("holeinthewallpic2.png"))
 imageTwelve = CMUImage(Image.open("holeinthewallpic3.png"))
 imageThirteen = CMUImage(Image.open("holeinthewallpic4.png"))
+imageConfetti = CMUImage(Image.open("Confettiafter.png"))
 
 posesLibrary = [{'name': 'Pose 1', 'image': imageOne, 
                     'keypoints': locationOneLocations}, 
@@ -198,6 +199,7 @@ def onAppStart(app):
     app.maxPosesPerPlayer = 5
     app.player1TimeAfterPose = 0
     app.player2TimeAfterPose = 0
+    app.confettiShowing = False
 
 def getBlendedColor(colorA, colorB, t):
     rgbColors =  {
@@ -261,6 +263,7 @@ def onStep(app):
                 app.pausing = False
                 app.currentPose = random.choice(posesLibrary)
                 #just added this
+                app.confettiShowing = False
                 app.timer = getTimer(app.difficulty)
                 app.timerVisible = True
         # game logic
@@ -294,6 +297,7 @@ def onStep(app):
                             # Game over after player 2 finishes
                             app.gameOver = True
                     #This is what stops it from going down even after finished. Just need to find a way to make timer invisible while this happens and then visable when called reset again
+                    app.confettiShowing = True
                     app.timer = getTimer(app.difficulty)
                     app.timerVisible = False
                     app.justScored = True
@@ -497,6 +501,9 @@ def redrawAll(app):
             drawImage(app.calibrationPose['image'], app.width/2 - 200, 
                         app.height/2 - 250, width=500, height=700)
             return
+        if app.confettiShowing:
+            drawImage(imageConfetti, 0, 0, width=app.width, 
+                        height=app.height)
         if app.twoPlayer:
             drawLabel(f'Player {app.currentPlayer} Turn', app.width/2, 80, size=24, fill='white')
             # Haveing trouble here I think it is because of round. When I put that in it wont work. 
