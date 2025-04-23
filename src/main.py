@@ -510,7 +510,7 @@ def redrawAll(app):
             if app.currentPlayer == 1:
                 drawLabel(f'Player 1 Score: {roundToThousand(app.player1TimeAfterPose)}', app.width/4, 80, size=24, fill='white')
             else:
-                drawLabel(f'Player 2 Score: {roundToThousand(app.player2TimAfterPose)}', app.width/2, 80, size=24, fill='white')
+                drawLabel(f'Player 2 Score: {roundToThousand(app.player2TimAfterPose)}', app.width/4, 80, size=24, fill='white')
             
         #next 5 lines crafted using chatgpt for debugging
         #if poseData.keypoints and poseData.dimensions:
