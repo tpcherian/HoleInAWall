@@ -6,6 +6,7 @@ from PIL import Image
 from types import SimpleNamespace
 import random
 import time
+import math
 
 #dictionaries of body location of images
 locationOneLocations = {'left_ear': (585,219), 'right_ear': (540,220),
@@ -121,6 +122,11 @@ def getCMUImage(frame): # this function is copied from chatgpt
 
 def distance(x0, x1, y0, y1):
     return ((x1-x0) ** 2 + (y1-y0) ** 2) ** 0.5
+
+def roundToThousand(n):
+    tmp = n * 1000
+    roundTmp = rounded(tmp)
+    return roundTmp / 1000
 
 def getTimer(difficulty):
     if difficulty == 'Easy':
@@ -300,6 +306,8 @@ def onStep(app):
                     if not app.calibrating and not app.gameOver:
                         if app.currentPlayer == 1:
                             app.player1Time += 1
+                            if checkForCompletion(app):
+                                app.player1TimeAfterPose = app.player1Time / app.poseCount
                         else:
                             app.player2Time += 1
                 else:
@@ -491,6 +499,11 @@ def redrawAll(app):
             return
         if app.twoPlayer:
             drawLabel(f'Player {app.currentPlayer} Turn', app.width/2, 80, size=24, fill='white')
+            # Haveing trouble here I think it is because of round. When I put that in it wont work. 
+            if app.currentPlayer == 1:
+                drawLabel(f'Player 1 Score: {roundToThousand(app.player1TimeAfterPose)}', app.width/4, 80, size=24, fill='white')
+            else:
+                drawLabel(f'Player 2 Score: {roundToThousand(app.player2TimAfterPose)}', app.width/2, 80, size=24, fill='white')
             
         #next 5 lines crafted using chatgpt for debugging
         #if poseData.keypoints and poseData.dimensions:
