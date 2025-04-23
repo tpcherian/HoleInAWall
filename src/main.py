@@ -472,7 +472,7 @@ def drawGameOverScreen(app):
 
 def getScoreColor(app):
     if app.justScored:
-        return 'yellow'
+        return 'green'
     elif app.timer <= 3:
         return 'red'
     else:
