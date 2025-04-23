@@ -19,6 +19,7 @@ Srikar:
   -for game over page created changing game over size, positioned images and words to not interfere with photo booth
   -for while playing the game positioned the timer and made it red when less than 3 seconds is left, and green when successful pose
   -for while playing the game made confetti appear when a successful pose occurs, using Photopea editor to make clear background(with Thomas)
+-added background music to entire game using pygame mixer
 -cleaned up code / wrote helper functions
 -helped implement initial camera tracking to body
 -matched image silhouettes to camera tracking
