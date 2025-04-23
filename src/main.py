@@ -584,14 +584,20 @@ def onMousePress(app, mouseX, mouseY):
                 app.score = 0
                 app.timer = getTimer(app.difficulty)
                 app.currentPose = random.choice(posesLibrary)
-                app.justScored  = False
-                app.pausing     = False
-                app.pauseCounter= 0
+                app.justScored = False
+                app.pausing = False
+                app.pauseCounter = 0
                 app.capturedPhotos = []
                 app.currentPlayer = 1
                 app.player1Time = 0
                 app.player2Time = 0
                 app.poseCount = 0
+                app.player1TimeAfterPose = 0
+                app.player2TimeAfterPose = 0
+                app.gameOver = False
+                app.calibrating = True
+                app.calibrationCounter = 0
+                app.confettiShowing = False
     elif app.screen == 'instructions':
         buttonX = app.width/2 - 75
         buttonY = app.height - 80
