@@ -474,12 +474,12 @@ def drawTwoPlayerGameOverScreen(app):
         winner = "Player 2 Wins!"
     else:
         winner = "It's a tie!"
-    temp3 = roundToThousand(app.player1TimeAfterPose)
-    temp4 = roundToThousand(app.player2TimeAfterPose)
+ 
     drawLabel(winner, app.width/2, 200, size=32, fill='white', bold=True)
-    drawLabel(f'Player 1 Avg Time: {roundToThousand(temp3)} sec', 
+
+    drawLabel(f'Player 1 Score: {app.player1Time} sec', 
               app.width/2, 500, size=28, fill='white', bold=True)
-    drawLabel(f'Player 2 Avg Time: {roundToThousand(temp4)} sec', 
+    drawLabel(f'Player 2 Avg Time: {app.player1Time} sec', 
               app.width/2, 550, size=28, fill='white', bold=True)
     buttonWidth, buttonHeight = 100, 40
     buttonX = app.width/2 - buttonWidth/2
@@ -516,20 +516,16 @@ def redrawAll(app):
             drawImage(imageConfetti, 0, 0, width=app.width, 
                         height=app.height)
         if app.twoPlayer:
-            temp1 = roundToThousand(app.player1TimeAfterPose)
-            temp2 = roundToThousand(app.player2TimeAfterPose)
+    
             drawLabel(f'Player {app.currentPlayer} Turn', 
                         app.width/2, 80, size=24, fill='white')
             if app.currentPlayer == 1:
-                drawLabel(f'Player 1 Score: {temp1}', 
+                drawLabel(f'Player 1 Score: {app.player1Time}', 
                             app.width/4, 80, size=24, fill='white')
-                drawLabel(f'Time: {app.player1Time}', 
-                            app.width/4 * 3, 80, size=24, fill='white')
+                
             else:
-                drawLabel(f'Player 2 Score: {temp2}', 
-                            app.width/4, 80, size=24, fill='white')
                 drawLabel(f'Time: {app.player2Time}',
-                            app.width/4 * 3, 80, size=24, fill='white')
+                            app.width/4, 80, size=24, fill='white')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, 
                         size=20, fill='black')
