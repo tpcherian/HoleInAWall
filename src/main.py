@@ -523,9 +523,13 @@ def redrawAll(app):
             if app.currentPlayer == 1:
                 drawLabel(f'Player 1 Score: {temp1}', 
                             app.width/4, 80, size=24, fill='white')
+                drawLabel(f'Time: {app.player1Time}', 
+                            app.width/4 * 3, 80, size=24, fill='white')
             else:
                 drawLabel(f'Player 2 Score: {temp2}', 
                             app.width/4, 80, size=24, fill='white')
+                drawLabel(f'Time: {app.player2Time}',
+                            app.width/4 * 3, 80, size=24, fill='white')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, 
                         size=20, fill='black')
