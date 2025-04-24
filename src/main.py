@@ -188,26 +188,26 @@ def onAppStart(app):
     app.calibrationCounter = 0
     app.calibrationPose = posesLibrary[0]
     app.capturedPhotos = []
-    #background color
     app.colorList = ['red', 'orange', 'yellow', 'green', 
                         'cyan', 'blue', 'purple', 'pink']
     app.colorIndex = 0
     app.fadeProgress = 0
     app.gameOverTextSize = 0
     app.twoPlayer = False
-    #two player mode
+    twoPlayerMode(app)    
+    app.confettiShowing = False
+    pygame.mixer.init() #*
+    pygame.mixer.music.load('mainMusic.wav') #*
+    pygame.mixer.music.play(-1) #*
+    app.successSound = pygame.mixer.Sound('succSound.wav') #*
+
+def twoPlayerMode(app):
     app.twoPlayer = False
     app.currentPlayer = 1
     app.player1Time = 0
     app.player2Time = 0
     app.poseCount = 0
     app.maxPosesPerPlayer = 5
-    
-    app.confettiShowing = False
-    pygame.mixer.init() #*
-    pygame.mixer.music.load('mainMusic.wav') #*
-    pygame.mixer.music.play(-1) #*
-    app.successSound = pygame.mixer.Sound('succSound.wav') #*
 
 def onStep(app):
     app.fadeProgress += 1
@@ -245,7 +245,8 @@ def onStep(app):
         # game logic
         if not app.gameOver and not app.calibrating:
             app.stepCount += 1
-            if checkForCompletion(app) and not app.justScored and not app.pausing:
+            if (checkForCompletion(app) and not app.justScored and 
+                    not app.pausing):
                 if (poseData.frame is not None and 
                         len(app.capturedPhotos) < 3):
                     ret, originalFrameForCapture = cap.read() #*
@@ -296,20 +297,15 @@ def onStep(app):
 #redrawAll helpers ------------------------
 
 def drawModeScreen(app):
-    # Get current and next colors #*
     baseColor1 = app.colorList[app.colorIndex % len(app.colorList)] #*
     baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)] #*
-    # Blend the colors smoothly
     t = app.fadeProgress / 100 #*
     blendColor1 = getBlendedColor(baseColor1, baseColor2, t) #*
     blendColor2 = getBlendedColor(baseColor2, baseColor1, t) #*
-    # Draw gradient background
     drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1,  #*
                                                 blendColor2, start='top')) 
-    drawImage(imageTwelve, 30, 400, width=450, 
-                        height=300)
-    drawImage(imageThirteen, 550, 400, width=450, 
-                        height=300)
+    drawImage(imageTwelve, 30, 400, width=450, height=300)
+    drawImage(imageThirteen, 550, 400, width=450, height=300)
     drawLabel('Choose your difficulty!', app.width/2, app.height/2 - 240, 
                     size=80, fill='black')
     buttonWidth, buttonHeight = 150, 50
@@ -354,26 +350,21 @@ def drawHomeScreen(app):
                 size=20, fill='black')
 
 def drawInstructionScreen(app):
-    # Get current and next colors
     baseColor1 = app.colorList[app.colorIndex % len(app.colorList)] #*
     baseColor2 = app.colorList[(app.colorIndex + 1) % len(app.colorList)] #*
-    # Blend the colors smoothly
     t = app.fadeProgress / 100 #*
     blendColor1 = getBlendedColor(baseColor1, baseColor2, t) #*
     blendColor2 = getBlendedColor(baseColor2, baseColor1, t) #*
-    # Draw gradient background
     drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, #*
                                         blendColor2, start='top'))
     drawLabel('How to Play', app.width/2, 80, size=44, 
                 fill='black', bold=True)
-    drawLabel('One Player Mode:', app.width/2, 150, 
-                size=24, fill='black')
+    drawLabel('One Player Mode:', app.width/2, 150, size=24, fill='black')
     drawLabel('Match the pose before the timer runs out!', app.width/2, 190, 
                 size=20, fill='black')
     drawLabel('Each correct pose is 100 points, try to beat your last score!', 
                 app.width/2, 230, size=20, fill='black')
-    drawLabel('Two Player Mode:', app.width/2, 290, 
-                size=24, fill='black')
+    drawLabel('Two Player Mode:', app.width/2, 290, size=24, fill='black')
     drawLabel('It is a race to the finish!', app.width/2, 330, 
                 size=20, fill='black')
     drawLabel('Player 1 will go first and complete 5 poses.', app.width/2, 370, 
@@ -382,8 +373,7 @@ def drawInstructionScreen(app):
     drawLabel('The player with the shortest time is the winner!', app.width/2, 
                 450, size=20, fill='black')
     buttonWidth, buttonHeight = 150, 40
-    buttonX = app.width/2 - buttonWidth/2
-    buttonY = app.height - 80
+    buttonX, buttonY = app.width/2 - buttonWidth/2, app.height - 80
     drawRect(buttonX, buttonY, buttonWidth, buttonHeight, 
                 fill='lightBlue', border='white')
     drawLabel('Back', app.width/2, buttonY + buttonHeight/2, 
@@ -403,32 +393,29 @@ def drawGameOverScreen(app):
         # Draw gradient background
         drawRect(0, 0, app.width, app.height, fill=gradient(blendColor1, #*
                                         blendColor2, start='top'))
-        drawImage(imageTen, 25, 100, width=350, 
-                            height=250)
-        drawImage(imageEleven, 650, 100, width=350, 
-                            height=250)
+        drawImage(imageTen, 25, 100, width=350, height=250)
+        drawImage(imageEleven, 650, 100, width=350, height=250)
         drawLabel('GAME OVER! :(', app.width/2, 100, size=app.gameOverTextSize, 
                     fill='red', bold=True)
         drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, 
                     fill='red', bold = True)
-        galX = 30
-        galY = app.height/2 
-        photoSize = 290
-        photosPerRow = 3
-        i = 0
-        while i < len(app.capturedPhotos):
-            photo = app.capturedPhotos[i]
-            x = galX + (i % photosPerRow) * (photoSize + 30)
-            y = galY + (i // photosPerRow) * (photoSize + 10)
-            drawImage(photo, x, y, width=300, height=225)
-            i += 1
+        drawGallery(app)
         buttonWidth, buttonHeight = 100, 40
-        buttonX = app.width/2 - buttonWidth/2
-        buttonY = app.height/4 + 60
+        buttonX, buttonY = app.width/2 - buttonWidth/2, app.height/4 + 60
         drawRect(buttonX, buttonY, buttonWidth, buttonHeight, 
                     fill='lightBlue', border='black')
         drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, 
                     size=20, fill='black')
+def drawGallery(app):
+    galX, galY = 30, app.height/2 
+    photoSize, photosPerRow = 290, 3
+    i = 0
+    while i < len(app.capturedPhotos):
+        photo = app.capturedPhotos[i]
+        x = galX + (i % photosPerRow) * (photoSize + 30)
+        y = galY + (i // photosPerRow) * (photoSize + 10)
+        drawImage(photo, x, y, width=300, height=225)
+        i += 1
 
 def drawTwoPlayerGameOverScreen(app):
 # Get current and next colors
@@ -450,7 +437,7 @@ def drawTwoPlayerGameOverScreen(app):
     elif app.player2Time < app.player1Time:
         winner = 'Player 2 Wins!'
     else:
-        winner = 'It's a tie!'
+        winner = "It's a tie!"
  
     drawLabel(winner, app.width/2, 200, size=32, fill='white', bold=True)
 
