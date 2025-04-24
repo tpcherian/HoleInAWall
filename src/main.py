@@ -414,7 +414,7 @@ def drawGallery(app):
         photo = app.capturedPhotos[i]
         x = galX + (i % photosPerRow) * (photoSize + 30)
         y = galY + (i // photosPerRow) * (photoSize + 10)
-        drawImage(photo, x, y, width=300, height=225)
+        drawImage(photo, x, y, width=299, height=225)
         i += 1
 
 def drawTwoPlayerGameOverScreen(app):
