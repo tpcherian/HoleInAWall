@@ -219,8 +219,7 @@ def onAppStart(app):
     app.player2Time = 0
     app.poseCount = 0
     app.maxPosesPerPlayer = 5
-    app.player1TimeAfterPose = 0
-    app.player2TimeAfterPose = 0
+    
     app.confettiShowing = False
     pygame.mixer.init() #*
     pygame.mixer.music.load('mainMusic.wav') #*
@@ -303,14 +302,10 @@ def onStep(app):
                     if not app.calibrating and not app.gameOver:
                         if app.currentPlayer == 1:
                             app.player1Time += 1
-                            if checkForCompletion(app):
-                                app.player1TimeAfterPose = (app.player1Time 
-                                                            / app.poseCount)
+                            
                         else:
                             app.player2Time += 1
-                            if checkForCompletion(app):
-                                app.player2TimeAfterPose = (app.player2Time 
-                                                            / app.poseCount)
+                            
                 else:
                     app.timer -= 1
                     if app.timer == 0:
@@ -479,7 +474,7 @@ def drawTwoPlayerGameOverScreen(app):
 
     drawLabel(f'Player 1 Score: {app.player1Time} sec', 
               app.width/2, 500, size=28, fill='white', bold=True)
-    drawLabel(f'Player 2 Avg Time: {app.player1Time} sec', 
+    drawLabel(f'Player 2 Score: {app.player2Time} sec', 
               app.width/2, 550, size=28, fill='white', bold=True)
     buttonWidth, buttonHeight = 100, 40
     buttonX = app.width/2 - buttonWidth/2
@@ -524,7 +519,7 @@ def redrawAll(app):
                             app.width/4, 80, size=24, fill='white')
                 
             else:
-                drawLabel(f'Time: {app.player2Time}',
+                drawLabel(f'Player 2 Score: {app.player2Time}',
                             app.width/4, 80, size=24, fill='white')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, 
@@ -597,8 +592,7 @@ def onMousePress(app, mouseX, mouseY):
                 app.player1Time = 0
                 app.player2Time = 0
                 app.poseCount = 0
-                app.player1TimeAfterPose = 0
-                app.player2TimeAfterPose = 0
+                
                 app.gameOver = False
                 app.calibrating = True
                 app.calibrationCounter = 0
