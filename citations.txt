@@ -13,4 +13,7 @@ Resource one:
 https://chatgpt.com/   
 uses are denoted with #*
 
+used mainly to learn how to use camera/mediapipe
+
+
 
