@@ -108,10 +108,7 @@ def getCMUImage(frame): # this function is copied from chatgpt
 def distance(x0, x1, y0, y1):
     return ((x1-x0) ** 2 + (y1-y0) ** 2) ** 0.5
 
-def roundToThousand(n): #used online resource number 1
-    tmp = n * 1000
-    roundTmp = rounded(tmp)
-    return roundTmp / 1000
+
 
 def getTimer(difficulty):
     if difficulty == 'Easy':
@@ -256,7 +253,6 @@ def onStep(app):
             if app.pauseCounter <= 0:
                 app.pausing = False
                 app.currentPose = random.choice(posesLibrary)
-                #just added this
                 app.confettiShowing = False
                 app.timer = getTimer(app.difficulty)
                 app.timerVisible = True
@@ -603,6 +599,5 @@ def onMousePress(app, mouseX, mouseY):
         if (buttonX <= mouseX <= buttonX + 150 and buttonY <= 
                 mouseY <= buttonY + 40):
             app.screen = 'home'
-    print(app.difficulty)
 runApp(width=1024, height=768) #used chatgpt to help resize canvas
 
