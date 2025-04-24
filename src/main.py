@@ -358,7 +358,6 @@ def drawModeScreen(app):
 def drawHomeScreen(app):
     drawImage(imageStart, 0, 0, width=app.width, 
                         height=app.height)
-
     drawLabel('Hole in the Wall!', app.width/2, app.height/2 - 200, 
                 size=50, fill='black', bold=True)
     drawLabel('Select Game Mode', app.width/2, app.height/2 - 100, 
@@ -437,16 +436,16 @@ def drawGameOverScreen(app):
                     fill='red', bold=True)
         drawLabel(f'Score: {app.score}', app.width/2, 200, size=40, 
                     fill='red', bold = True)
-        galleryX = 75
+        galleryX = 30
         galleryY = app.height/2 
         photoSize = 290
         photosPerRow = 3
         i = 0
         while i < len(app.capturedPhotos):
             photo = app.capturedPhotos[i]
-            x = galleryX + (i % photosPerRow) * (photoSize + 10)
+            x = galleryX + (i % photosPerRow) * (photoSize + 30)
             y = galleryY + (i // photosPerRow) * (photoSize + 10)
-            drawImage(photo, x, y, width=photoSize, height=photoSize)
+            drawImage(photo, x, y, width=300, height=225)
             i += 1
         buttonWidth, buttonHeight = 100, 40
         buttonX = app.width/2 - buttonWidth/2
@@ -539,7 +538,6 @@ def redrawAll(app):
             drawPicture(app)
 
 def onMousePress(app, mouseX, mouseY):
-    
     buttonWidth, buttonHeight = 150, 50
     x = app.width/2 - buttonWidth/2
     if app.screen == 'home':
