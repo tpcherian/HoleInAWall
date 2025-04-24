@@ -443,6 +443,16 @@ def drawGameOverScreen(app):
                     fill='lightBlue', border='black')
         drawLabel('Restart', app.width/2, buttonY + buttonHeight/2, 
                     size=20, fill='black')
+def drawGallery(app):
+    galX, galY = 30, app.height/2 
+    photoSize, photosPerRow = 290, 3
+    i = 0
+    while i < len(app.capturedPhotos):
+        photo = app.capturedPhotos[i]
+        x = galX + (i % photosPerRow) * (photoSize + 30)
+        y = galY + (i // photosPerRow) * (photoSize + 10)
+        drawImage(photo, x, y, width=300, height=225)
+        i += 1
 
 def drawTwoPlayerGameOverScreen(app):
 # Get current and next colors
