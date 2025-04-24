@@ -219,8 +219,8 @@ def onStep(app):
         app.gameOverTextSize = 40
     if app.screen == 'game':
         # Always update the camera image
-        if poseData.frame is not None: 
-            app.image = getCMUImage(poseData.frame)
+        if poseData.frame is not None: #*
+            app.image = getCMUImage(poseData.frame) #*
         # calibration
         if app.calibrating:
             if checkForCompletion(app, app.calibrationPose):
@@ -238,7 +238,7 @@ def onStep(app):
             app.pauseCounter -= 1
             if app.pauseCounter <= 0:
                 app.pausing = False
-                app.currentPose = random.choice(posesLibrary)
+                app.currentPose = random.choice(posesLibrary) #*
                 app.confettiShowing = False
                 app.timer = getTimer(app.difficulty)
                 app.timerVisible = True
