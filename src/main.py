@@ -5,8 +5,6 @@ import threading
 from PIL import Image
 from types import SimpleNamespace
 import random
-import time
-import math
 import pygame
 
 #dictionaries of body location of images
@@ -123,14 +121,15 @@ def getTimer(difficulty):
     elif difficulty == 'Hard':
         return 5
     else:
-         return 10
+        return 10
     
 def drawPicture(app):
     if not app.pausing:
         drawImage(app.currentPose['image'], app.width/2 - 200, 
                     app.height/2 - 250, width=500, height=700)
         
-def checkForCompletion(app, poseDict=None): #chatgpt used for scaling - marked with *
+def checkForCompletion(app, poseDict=None): #chatgpt used for scaling 
+    # chatgpt marked with *
     if not poseData.keypoints or not poseData.dimensions:
         return False
     camWidth, camHeight = poseData.dimensions
@@ -224,10 +223,9 @@ def onAppStart(app):
     app.player2TimeAfterPose = 0
     app.confettiShowing = False
     pygame.mixer.init() #*
-    pygame.mixer.music.load('410574__manuelgraf__game-background-music-loop-short.wav') #*
+    pygame.mixer.music.load('mainMusic.wav') #*
     pygame.mixer.music.play(-1) #*
-    app.successSound = pygame.mixer.Sound('succSound.mp3') #*
-
+    app.successSound = pygame.mixer.Sound('succSound.wav') #*
 
 def onStep(app):
     app.fadeProgress += 1
@@ -293,7 +291,6 @@ def onStep(app):
                         else:
                             # Game over after player 2 finishes
                             app.gameOver = True
-                    #This is what stops it from going down even after finished. Just need to find a way to make timer invisible while this happens and then visable when called reset again
                     app.confettiShowing = True
                     app.timer = getTimer(app.difficulty)
                     app.timerVisible = False
@@ -308,11 +305,13 @@ def onStep(app):
                         if app.currentPlayer == 1:
                             app.player1Time += 1
                             if checkForCompletion(app):
-                                app.player1TimeAfterPose = app.player1Time / app.poseCount
+                                app.player1TimeAfterPose = (app.player1Time 
+                                                            / app.poseCount)
                         else:
                             app.player2Time += 1
                             if checkForCompletion(app):
-                                app.player2TimeAfterPose = app.player2Time / app.poseCount
+                                app.player2TimeAfterPose = (app.player2Time 
+                                                            / app.poseCount)
                 else:
                     app.timer -= 1
                     if app.timer == 0:
@@ -395,8 +394,8 @@ def drawInstructionScreen(app):
                 size=24, fill='black')
     drawLabel('Match the pose before the timer runs out!', app.width/2, 190, 
                 size=20, fill='black')
-    drawLabel('Each correct pose is 100 points, try to beat your last score!', app.width/2, 230, 
-                size=20, fill='black')
+    drawLabel('Each correct pose is 100 points, try to beat your last score!', 
+                app.width/2, 230, size=20, fill='black')
     drawLabel('Two Player Mode:', app.width/2, 290, 
                 size=24, fill='black')
     drawLabel('It is a race to the finish!', app.width/2, 330, 
@@ -471,16 +470,18 @@ def drawTwoPlayerGameOverScreen(app):
     drawImage(imageEleven, 650, 100, width=350, 
                             height=250)
     if app.player1Time < app.player2Time:
-            winner = "Player 1 Wins!"
+        winner = "Player 1 Wins!"
     elif app.player2Time < app.player1Time:
         winner = "Player 2 Wins!"
     else:
         winner = "It's a tie!"
+    temp3 = roundToThousand(app.player1TimeAfterPose)
+    temp4 = roundToThousand(app.player2TimeAfterPose)
     drawLabel(winner, app.width/2, 200, size=32, fill='white', bold=True)
-    drawLabel(f'Player 1 Avg Time: {roundToThousand(app.player1TimeAfterPose)} sec',
-            app.width/2, 500, size=28, fill='white', bold=True)
-    drawLabel(f'Player 2 Avg Time: {roundToThousand(app.player2TimeAfterPose)} sec',
-            app.width/2, 550, size=28, fill='white', bold=True)
+    drawLabel(f'Player 1 Avg Time: {roundToThousand(temp3)} sec', 
+              app.width/2, 500, size=28, fill='white', bold=True)
+    drawLabel(f'Player 2 Avg Time: {roundToThousand(temp4)} sec', 
+              app.width/2, 550, size=28, fill='white', bold=True)
     buttonWidth, buttonHeight = 100, 40
     buttonX = app.width/2 - buttonWidth/2
     buttonY = app.height/4 + 60
@@ -516,12 +517,16 @@ def redrawAll(app):
             drawImage(imageConfetti, 0, 0, width=app.width, 
                         height=app.height)
         if app.twoPlayer:
-            drawLabel(f'Player {app.currentPlayer} Turn', app.width/2, 80, size=24, fill='white')
-            # Haveing trouble here I think it is because of round. When I put that in it wont work. 
+            temp1 = roundToThousand(app.player1TimeAfterPose)
+            temp2 = roundToThousand(app.player2TimeAfterPose)
+            drawLabel(f'Player {app.currentPlayer} Turn', 
+                        app.width/2, 80, size=24, fill='white')
             if app.currentPlayer == 1:
-                drawLabel(f'Player 1 Score: {roundToThousand(app.player1TimeAfterPose)}', app.width/4, 80, size=24, fill='white')
+                drawLabel(f'Player 1 Score: {temp1}', 
+                            app.width/4, 80, size=24, fill='white')
             else:
-                drawLabel(f'Player 2 Score: {roundToThousand(app.player2TimeAfterPose)}', app.width/4, 80, size=24, fill='white')
+                drawLabel(f'Player 2 Score: {temp2}', 
+                            app.width/4, 80, size=24, fill='white')
         if not app.gameOver:
             drawLabel('Hole in the Wall!', app.width/2, 20, 
                         size=20, fill='black')
