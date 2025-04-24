@@ -264,39 +264,38 @@ def onStep(app):
         # game logic
         if not app.gameOver and not app.calibrating:
             app.stepCount += 1
-            if checkForCompletion(app):
-                if not app.justScored:
-                    if (poseData.frame is not None and 
-                            len(app.capturedPhotos) < 3):
-                        ret, originalFrameForCapture = cap.read()
-                        if ret:
-                            rgbFrame = cv2.cvtColor(originalFrameForCapture, 
-                                                        cv2.COLOR_BGR2RGB)
-                            imageFromArray = Image.fromarray(rgbFrame)
-                            capturedImage = CMUImage(imageFromArray)
-                            app.capturedPhotos.append(capturedImage)
-                    app.score += 100
-                    app.successSound.play()
-                    app.poseCount += 1
-                    if app.twoPlayer and app.poseCount == app.maxPosesPerPlayer:
-                        if app.currentPlayer == 1:
-                            # Switch to player 2
-                            app.currentPlayer = 2
-                            app.calibrating = True
-                            app.calibrationCounter = 0
-                            app.poseCount = 0
-                            app.timer = getTimer(app.difficulty)
-                            app.stepCount = 0
-                            app.currentPose = random.choice(posesLibrary)
-                        else:
-                            # Game over after player 2 finishes
-                            app.gameOver = True
-                    app.confettiShowing = True
-                    app.timer = getTimer(app.difficulty)
-                    app.timerVisible = False
-                    app.justScored = True
-                    app.pausing = True
-                    app.pauseCounter = 40
+            if checkForCompletion(app) and not app.justScored and not app.pausing:
+                if (poseData.frame is not None and 
+                        len(app.capturedPhotos) < 3):
+                    ret, originalFrameForCapture = cap.read()
+                    if ret:
+                        rgbFrame = cv2.cvtColor(originalFrameForCapture, 
+                                                    cv2.COLOR_BGR2RGB)
+                        imageFromArray = Image.fromarray(rgbFrame)
+                        capturedImage = CMUImage(imageFromArray)
+                        app.capturedPhotos.append(capturedImage)
+                app.score += 100
+                app.successSound.play()
+                app.poseCount += 1
+                if app.twoPlayer and app.poseCount == app.maxPosesPerPlayer:
+                    if app.currentPlayer == 1:
+                        # Switch to player 2
+                        app.currentPlayer = 2
+                        app.calibrating = True
+                        app.calibrationCounter = 0
+                        app.poseCount = 0
+                        app.timer = getTimer(app.difficulty)
+                        app.stepCount = 0
+                        app.currentPose = random.choice(posesLibrary)
+                    else:
+                        # Game over after player 2 finishes
+                        app.gameOver = True
+                app.confettiShowing = True
+                app.timer = getTimer(app.difficulty)
+                app.timerVisible = False
+                app.justScored = True
+                app.pausing = True
+                app.pauseCounter = 40
             else:
                 app.justScored = False
             if app.stepCount % 20 == 0:
