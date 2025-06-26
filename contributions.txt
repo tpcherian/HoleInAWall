@@ -5,11 +5,15 @@ https://www.cs.cmu.edu/~112/notes/term-project-and-hack112.html#personal-contrib
 
 Luke:
  -Helped implement initial camera tracking
- -created home screen + game over screen
+ -created initial home screen + game over screen
  -edited the photos of sillouettes
  -created photo gallery 
  -started a callibration screen
-
+ -created 2 player mode gameplay with Thomas
+ -added sound to play on every correct pose
+ -created dictionaries for locations of sillouhette body parts
+ -worked on hasRequiredKeypoints() function
+ -2 player gameover screen
 
 Srikar:
 -major development of ui
@@ -23,12 +27,17 @@ Srikar:
 -cleaned up code / wrote helper functions
 -helped implement initial camera tracking to body
 -matched image silhouettes to camera tracking
-   -tracked locations of silhouettes' body parts to create dictionary of coordinates
-
 
 Thomas:
 -lined up body tracker to the poses we created
 -Helped implement initial camera tracking
 -fixed issues with camera being inverted
 -graphics of the game screen
+-created 2 player mode with Luke
+   - created timer systems
+   - main game logic
+- added helpers / fixed style
+-worked on hasRequiredKeypoints() function
+-fixed calibration/timer issues in onStep(app)
+-confetti on successful pose
 
