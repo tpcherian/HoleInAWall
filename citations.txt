@@ -1,39 +1,27 @@
-Below the dashed line, include easily understandable and verifiable 
-citations to all the major sources you used for your project, as described
-in the TP document: 
-https://www.cs.cmu.edu/~112/notes/term-project-and-hack112.html#tp-policies
+Hole in the Wall — sources and acknowledgments
 
-In addition, your code must also include citations directly in the code that 
-make it clear where you use code that is partly or entirely not of your 
-original design, and what the source is for that code.
-<<<<<<< HEAD
-<<<<<<< HEAD
------------------------------------->
-chatGPT used for
-freesound.org used sound 410574__manuelgraf__game-background-music-loop-short.wav for background music
-=======
-=======
->>>>>>> 6978fc5497ca043457fc93106b3dbbeb7949753c
-------------------------------------> 
+These acknowledgments consolidate the existing citations and remove leftover
+Git merge markers. The original source acknowledgments in src/main.py remain.
 
-Resource one:
+ChatGPT
+https://chatgpt.com/
 
-https://chatgpt.com/   
-used for:
--mediapipe/camera usage/opencv
--blending colors
--opening images and generating images
--scaling the images of sillouhettes to match the screen 
-   - originally had different coordinate systems
--sound (pygame)
+The project records assistance with:
+- MediaPipe, webcam capture, and OpenCV integration.
+- Blending colors.
+- Opening and generating images.
+- Scaling silhouette images and reconciling camera/canvas coordinates.
+- Pygame sound integration.
 
-specific uses are denoted in main.py by #*
+Specific assistance is also acknowledged in main.py, including comments
+marked with #* and comments describing copied or adapted helper functions.
 
+Background music
+https://freesound.org/
 
+The original project credits this audio file for the background music:
+410574__manuelgraf__game-background-music-loop-short.wav
 
-
-
-<<<<<<< HEAD
->>>>>>> 6978fc5497ca043457fc93106b3dbbeb7949753c
-=======
->>>>>>> 6978fc5497ca043457fc93106b3dbbeb7949753c
+Course framework and team contributions
+- CMU Graphics is the bundled graphics framework used by the project.
+- contributions.txt records the work attributed to Thomas, Luke, and Srikar.
