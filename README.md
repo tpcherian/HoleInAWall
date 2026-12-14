@@ -57,7 +57,7 @@ Allow camera access if your operating system requests it. Stand far enough back 
 
 ## Team and contributions
 
-This was a three-person **15-112** course project at Carnegie Mellon University, created by **Thomas, Luke, and Srikar**.
+This was a three-person Hack-112 project at Carnegie Mellon University, created by **Thomas, Luke, and Srikar**.
 
 Thomas's documented contributions include:
 
