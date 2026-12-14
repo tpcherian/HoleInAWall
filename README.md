@@ -68,7 +68,7 @@ Thomas's documented contributions include:
 
 See [contributions.txt](contributions.txt) for the original breakdown of each team member's work. Camera integration, gameplay, visuals, and other components were shared across the team.
 
-## Files and credits
+## Files
 
 | Path | Contents |
 | --- | --- |
@@ -80,5 +80,3 @@ See [contributions.txt](contributions.txt) for the original breakdown of each te
 | `contributions.txt` | Team contributions |
 | `citations.txt` | Source and AI-assistance acknowledgments |
 | `video-demo.txt` | Additional project recording link |
-
-The original project acknowledges ChatGPT assistance for parts of the camera/MediaPipe integration, coordinate scaling, image work, color blending, and sound setup. Code comments preserve more specific acknowledgments. Background music is credited in [citations.txt](citations.txt).
